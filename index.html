@@ -45,7 +45,7 @@ nav button.on{color:var(--pr);font-weight:700}
 .modal.on{display:flex}
 .mb{background:var(--p);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 #yt{display:none;aspect-ratio:16/9;width:100%;border:0;border-radius:10px}
-#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:99}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:99;text-align:center;max-width:90%}
 </style>
 </head>
 <body>
@@ -138,8 +138,8 @@ nav button.on{color:var(--pr);font-weight:700}
   <h3>⚙️ 設定</h3>
   <label class="mu">Gemini API Key（只存在本機瀏覽器）</label>
   <input id="key" type="password" placeholder="AIzaSy…">
-  <label class="mu">Gemini 模型（預設 gemini-flash-latest，自動指向最新 Flash）</label>
-  <input id="model" placeholder="gemini-flash-latest">
+  <label class="mu">Gemini 模型（預設 gemini-2.5-flash，忙碌時自動切換備援）</label>
+  <input id="model" placeholder="gemini-2.5-flash">
   <label class="mu">Obsidian Vault 名稱（iPhone / URI 同步用）</label>
   <input id="vault" placeholder="MyVault">
   <label class="mu">Obsidian 同步方式</label>
@@ -154,10 +154,215 @@ nav button.on{color:var(--pr);font-weight:700}
 </div></div>
 
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=()=>{try{localStorage.setItem('lv_cards',JSON.stringify(cards));localStorage.setItem('lv_set',JSON.stringify(S));localStorage.setItem('lv_pend',JSON.stringify(pend))}catch(e){}counts()};
-let S=Object.assign({model:'gemini-flash-latest',key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
+let S=Object.assign({model:'gemini-2.5-flash',key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
 let cards=ld('lv_cards',[]), pend=ld('lv_pend',[]);
-let cur={word:'',ctx:'',res:null}, cardNow
+let cur={word:'',ctx:'',res:null}, cardNow=null, chatHist=[], clips={};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+function counts(){const n=cards.filter(c=>c.due<=Date.now()).length;$('#due').textContent=n;$('#tot').textContent=cards.length;
+  const b=$('#sync');b.style.display=pend.length?'':'none';b.textContent='🟣 '+pend.length}
+
+/* 分頁 / Modal */
+$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('.view').forEach(v=>v.classList.remove('on'));$$('#nav button').forEach(x=>x.classList.remove('on'));
+  $('#v-'+b.dataset.tab).classList.add('on');b.classList.add('on');if(b.dataset.tab==='anki')nextCard();if(b.dataset.tab==='deck')renderDeck()});
+$$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).classList.add('on'));
+$$('[data-close]').forEach(b=>b.onclick=()=>$$('.modal').forEach(m=>m.classList.remove('on')));
+
+/* TTS（iOS Safari 同步觸發穩定版） */
+function speak(t){
+  if(!t)return;
+  const ss=window.speechSynthesis;
+  if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
+  if(ss.speaking||ss.pending)ss.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=S.lang;
+  u.rate=0.95;
+  u.volume=1;
+  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('語音失敗：'+e.error+'（請檢查靜音開關）')};
+  ss.speak(u);
+  if(ss.paused)ss.resume();
+}
+$('#btn-speak').onclick=()=>speak(cur.word);
+
+/* Gemini（自動切換備援模型） */
+async function gem(parts,{json=false,tools}={}){
+  if(!S.key){toast('請先到 ⚙️ 設定填入 Gemini API Key');return null}
+  const body={contents:[{parts}]};
+  if(json)body.generationConfig={responseMimeType:'application/json'};
+  if(tools)body.tools=tools;
+  const models=[...new Set([S.model||'gemini-2.5-flash','gemini-2.5-flash','gemini-flash-latest','gemini-2.5-flash-lite'])];
+  let last='';
+  for(let i=0;i<models.length;i++){
+    try{
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(models[i])+':generateContent',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-goog-api-key':S.key},
+        body:JSON.stringify(body)
+      });
+      const d=await r.json();
+      if(d.error){
+        last=d.error.message||'API 錯誤';
+        const retry=[404,429,500,503].includes(r.status)||/high demand|overloaded|unavailable|not found|no longer|deprecated/i.test(last);
+        if(retry&&i<models.length-1){
+          toast(`切換備援模型重試中（${i+1}/${models.length-1}）…`);
+          await new Promise(s=>setTimeout(s,1000));
+          continue;
+        }
+        throw new Error(last);
+      }
+      return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+    }catch(e){
+      last=e.message;
+      if(i>=models.length-1)break;
+    }
+  }
+  toast('AI 錯誤：'+last.slice(0,50));
+  return null;
+}
+
+/* 閱讀：每個單字可點（日文用選取） */
+function showArticle(t){S.article=t;sv();const el=$('#reader');
+  if(S.lang.startsWith('ja')){el.textContent=t;return}
+  el.innerHTML=t.split(/(\s+)/).map(p=>/^\s*$/.test(p)?esc(p):`<span class="w">${esc(p)}</span>`).join('')}
+async function lookup(text){
+  text=text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!text||text.length>120)return;
+  const full=$('#reader').textContent,i=full.indexOf(text);
+  cur={word:text,ctx:full.slice(Math.max(0,i-80),i+text.length+80).replace(/\n/g,' '),res:null};
+  $('#lw').textContent=text;$('#lr').textContent='⏳ 解析中…';
+  const r=await gem([{text:`你是語言家教。目標語言 ${S.lang}。請依語境解析「${text}」。上下文：「${cur.ctx}」。只回 JSON：{"pos":"詞性","meaning":"此語境的繁體中文釋義","example":"道地例句(外文)","exampleZh":"例句翻譯"}`}],{json:true});
+  if(r===null){$('#lr').textContent='';return}
+  try{cur.res=JSON.parse(r);$('#lr').innerHTML=`<b>${esc(cur.res.pos)}</b> ${esc(cur.res.meaning)}<br><i>${esc(cur.res.example)}</i><br><span class="mu">${esc(cur.res.exampleZh)}</span>`}
+  catch(e){cur.res={meaning:r,example:cur.ctx};$('#lr').textContent=r}}
+$('#reader').addEventListener('click',e=>{const w=e.target.closest('.w');
+  if(w&&getSelection().toString().trim()===''){$$('.w.hit').forEach(x=>x.classList.remove('hit'));w.classList.add('hit');speak(w.textContent);lookup(w.textContent)}});
+let selT;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{const s=getSelection();
+  if(s.rangeCount&&!s.isCollapsed&&$('#reader').contains(s.anchorNode)){const t=s.toString().trim();if(t.split(/\s+/).length>1||S.lang.startsWith('ja'))lookup(t)}},700)});
+$('#btn-add').onclick=()=>{if(!cur.word)return toast('請先點選單字');const r=cur.res||{};
+  addCard(cur.word,(r.pos?r.pos+' ':'')+(r.meaning||'待補充'),r.example||cur.ctx)};
+
+/* 卡片 + Obsidian 自動同步 */
+function addCard(word,meaning,example){
+  if(cards.some(c=>c.word.toLowerCase()===word.toLowerCase()))return toast('已存在：'+word);
+  const c={id:Date.now()+Math.random(),word,meaning,example,interval:0,ease:2.5,reps:0,due:Date.now()};
+  cards.unshift(c);enqueue(c);sv();toast('已加入：'+word)}
+const mdLine=c=>`${c.word}::${c.meaning.replace(/\n/g,' ')}${c.example?'（例：'+c.example.replace(/\n/g,' ')+'）':''}`;
+function enqueue(c){if(S.mode==='off')return;pend.push(mdLine(c));sv();
+  if(S.mode==='fs')flushFS();else if(S.mode==='uri'&&pend.length>=5)flushURI()}
+
+const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open('lv',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');
+  o.onsuccess=()=>{const t=o.result.transaction('h',m==='get'?'readonly':'readwrite'),s=t.objectStore('h'),q=m==='get'?s.get('dir'):s.put(v,'dir');q.onsuccess=()=>res(q.result);q.onerror=rej};o.onerror=rej});
+async function flushFS(){if(!pend.length)return;
+  try{const dir=await idb('get');if(!dir)return;
+    if((await dir.queryPermission({mode:'readwrite'}))!=='granted'){return}
+    const sub=await dir.getDirectoryHandle('LinguaVault',{create:true}),fh=await sub.getFileHandle('Cards.md',{create:true});
+    const old=await (await fh.getFile()).text(),head=old?'':'#flashcards\n\n';
+    const w=await fh.createWritable();await w.write(old+head+pend.join('\n')+'\n');await w.close();
+    toast(`✅ 已自動寫入 Obsidian（${pend.length} 筆）`);pend=[];sv()}catch(e){}}
+document.addEventListener('click',async()=>{if(S.mode==='fs'&&pend.length){try{const d=await idb('get');if(d&&(await d.queryPermission({mode:'readwrite'}))==='prompt')await d.requestPermission({mode:'readwrite'});flushFS()}catch(e){}}},{capture:true});
+function flushURI(){if(!pend.length)return;if(!S.vault)return toast('請先在設定填 Vault 名稱');
+  const txt=pend.map(l=>l+'\n').join('');
+  pend=[];sv();location.href=`obsidian://new?vault=${encodeURIComponent(S.vault)}&file=${encodeURIComponent('LinguaVault/Cards')}&append=true&content=${encodeURIComponent(txt)}`}
+$('#sync').onclick=()=>S.mode==='fs'?flushFS():flushURI();
+$('#btn-all').onclick=()=>{pend=cards.map(mdLine);sv();S.mode==='fs'?flushFS():(navigator.clipboard?.writeText(pend.join('\n')),toast('已複製全部 Markdown'))};
+$('#pick').onclick=async()=>{if(!window.showDirectoryPicker)return toast('此瀏覽器不支援（iPhone 請用 URI 模式）');
+  try{const d=await window.showDirectoryPicker({mode:'readwrite'});await idb('put',d);$('#fsinfo').textContent='已連結：'+d.name;S.mode='fs';$('#mode').value='fs'}catch(e){}};
+
+/* 匯入（YouTube 逐字稿雙重備援） */
+$('#go-paste').onclick=()=>{const t=$('#paste').value.trim();if(!t)return;$('#yt').style.display='none';showArticle(t);$('#m-src').classList.remove('on')};
+$('#go-url').onclick=async()=>{
+  const u=$('#url').value.trim();if(!u)return;
+  toast('⏳ AI 處理中，影片可能需 30～60 秒…');
+  const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+  let t='';
+  if(m){
+    const ytUrl='https://www.youtube.com/watch?v='+m[1];
+    $('#yt').src='https://www.youtube-nocookie.com/embed/'+m[1];
+    $('#yt').style.display='block';
+    t=await gem([
+      {fileData:{mimeType:'video/mp4',fileUri:ytUrl}},
+      {text:`請完整聽寫輸出這支影片的逐字稿（使用 ${S.lang} 原語言，不要翻譯，依自然段落換行，不要加任何前言或結語）。`}
+    ]);
+    if(!t||t.trim().length<20){
+      toast('⚠️ 無法直接讀取音軌，改從公開資訊擷取…');
+      t=await gem([
+        {text:`請找出這支 YouTube 影片（${ytUrl}）的完整逐字稿或詳細原語言內容紀錄（使用 ${S.lang}，不要翻譯）。`}
+      ],{tools:[{googleSearch:{}}]});
+    }
+  }else{
+    $('#yt').style.display='none';
+    t=await gem([{text:`請擷取並原文輸出此網頁的主要文章內容（不要翻譯與摘要）：${u}`}],{tools:[{url_context:{}}]});
+  }
+  if(t&&t.trim()){
+    showArticle(t.trim());
+    $('#m-src').classList.remove('on');
+    toast('✅ 已載入內容');
+  }else{
+    toast('❌ 無法取得逐字稿（影片可能設為私人、無字幕或過長）');
+  }
+};
+$('#clip').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();clips={};
+  txt.replace(/^\uFEFF/,'').split('==========').forEach(b=>{const l=b.trim().split(/\r?\n/);if(l.length<4)return;
+    const meta=l[1]||'';if(/書籤|Bookmark/.test(meta)&&!/標註|Highlight/.test(meta))return;
+    const t=l.slice(3).join(' ').trim();if(t)(clips[l[0].trim()]=clips[l[0].trim()]||[]).push(t)});
+  const ks=Object.keys(clips);$('#books').innerHTML=ks.length?ks.map((k,i)=>`<button data-b="${i}" style="width:100%;text-align:left;margin:3px 0">📚 ${esc(k)}（${clips[k].length}）</button>`).join(''):'<p class="mu">找不到標註內容</p>';
+  $$('#books [data-b]').forEach(b=>b.onclick=()=>{$('#yt').style.display='none';showArticle(clips[ks[b.dataset.b]].join('\n\n'));$('#m-src').classList.remove('on')})};
+$('#mdfile').onchange=async e=>{if(e.target.files[0])$('#imp').value=await e.target.files[0].text()};
+$('#go-imp').onclick=()=>{let n=0;$('#imp').value.split('\n').forEach(l=>{if(!l.includes('::'))return;
+  const p=l.split('::').map(s=>s.replace(/^[-*]\s*/,'').trim());if(p[0]&&p[1]){cards.unshift({id:Date.now()+Math.random(),word:p[0],meaning:p[1],example:p[2]||'',interval:0,ease:2.5,reps:0,due:Date.now()});n++}});
+  sv();renderDeck();$('#m-imp').classList.remove('on');toast(`匯入 ${n} 張`)};
+
+/* 教練 */
+async function send(){const i=$('#ci'),t=i.value.trim();if(!t)return;
+  bub('u',esc(t));i.value='';chatHist.push('學生：'+t);
+  const r=await gem([{text:`你是「${$('#scn').value}」場景的母語夥伴兼語言教練（目標語言 ${S.lang}）。對話紀錄：\n${chatHist.slice(-8).join('\n')}\n只回 JSON：{"reply":"用目標語言自然接話1-2句","correction":"繁體中文點評學生最後一句，指出錯誤並給更道地說法；全對則肯定並補一個進階用法","keyPhrase":"值得背的外文片語","keyMeaning":"繁體中文解釋"}`}],{json:true});
+  if(r===null)return;
+  try{const d=JSON.parse(r);chatHist.push('教練：'+d.reply);bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button><div class="fb">💡 ${esc(d.correction)}</div>${d.keyPhrase?`<div class="fb"><b>${esc(d.keyPhrase)}</b>｜${esc(d.keyMeaning)} <button data-kp="${esc(d.keyPhrase)}" data-km="${esc(d.keyMeaning)}" data-ke="${esc(d.reply)}" style="padding:2px 8px">＋入庫</button></div>`:''}`);speak(d.reply)}
+  catch(e){bub('a',esc(r))}}
+function bub(c,h){const b=$('#chat'),d=document.createElement('div');d.className='msg '+c;d.innerHTML=h;b.appendChild(d);b.scrollTop=b.scrollHeight}
+$('#chat').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say);if(t.dataset.kp){addCard(t.dataset.kp,t.dataset.km,t.dataset.ke);t.disabled=true}});
+$('#btn-send').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
+$('#btn-clr').onclick=()=>{$('#chat').innerHTML='';chatHist=[]};
+
+/* Anki（簡化 SM-2） */
+function nextCard(){counts();const due=cards.filter(c=>c.due<=Date.now()).sort((a,b)=>a.due-b.due);$('#prog').textContent=`待複習 ${due.length} 張`;
+  $('#rate').style.display='none';
+  if(!due.length){cardNow=null;$('#card').innerHTML='<p class="mu">🎉 今天複習完成！</p>';$('#btn-show').style.display='none';return}
+  cardNow=due[0];$('#btn-show').style.display='';
+  if($('#dict').checked){$('#card').innerHTML='<button class="pr" id="rp">🔊 播放</button><input id="dq" placeholder="輸入你聽到的內容" style="text-align:center">';$('#rp').onclick=()=>speak(cardNow.word)}
+  else $('#card').innerHTML=`<h2>${esc(cardNow.word)}</h2><button id="rp">🔊</button>`,$('#rp').onclick=()=>speak(cardNow.word)}
+function reveal(){if(!cardNow||$('#rate').style.display==='grid')return;const c=cardNow;
+  const dq=$('#dq')?.value.trim();const chk=dq?(dq.toLowerCase()===c.word.toLowerCase()?'✅ 正確<br>':'❌ 你輸入：'+esc(dq)+'<br>'):'';
+  $('#card').innerHTML=`${chk}<h2>${esc(c.word)}</h2><div>${esc(c.meaning)}</div><p class="mu"><i>${esc(c.example)}</i></p><button id="rp">🔊 例句</button>`;
+  $('#rp').onclick=()=>speak(c.example||c.word);
+  const g=c.reps===0?1:Math.max(1,Math.round(c.interval*c.ease));$('#lg').textContent=g+' 天';$('#le').textContent=Math.max(4,Math.round(g*1.3*(c.reps?1:3)))+' 天';
+  $('#btn-show').style.display='none';$('#rate').style.display='grid'}
+function rate(q){const c=cardNow,D=864e5;if(!c)return;
+  if(q===1){c.reps=0;c.interval=0;c.due=Date.now()+6e4}
+  else if(q===2){c.interval=Math.max(1,c.interval*1.2);c.ease=Math.max(1.3,c.ease-.15);c.due=Date.now()+12*36e5}
+  else{c.interval=c.reps===0?(q===4?4:1):c.reps===1?(q===4?7:3):Math.round(c.interval*c.ease*(q===4?1.3:1));c.reps++;if(q===4)c.ease+=.15;c.due=Date.now()+c.interval*D}
+  sv();nextCard()}
+$('#btn-show').onclick=reveal;$$('#rate button').forEach(b=>b.onclick=()=>rate(+b.dataset.q));$('#dict').onchange=nextCard;
+document.addEventListener('keydown',e=>{if(!$('#v-anki').classList.contains('on')||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();reveal()}else if('1234'.includes(e.key)&&$('#rate').style.display==='grid')rate(+e.key)});
+
+/* 單字庫 */
+function renderDeck(){counts();$('#deck').innerHTML=cards.map(c=>`<div class="item"><div><b>${esc(c.word)}</b><div class="mu">${esc(c.meaning.slice(0,70))}</div><div class="mu">下次：${new Date(c.due).toLocaleDateString()}・複習 ${c.reps} 次</div></div>
+  <div class="row" style="flex-wrap:nowrap"><button data-say="${esc(c.word)}">🔊</button><button data-del="${c.id}" style="color:var(--da)">✕</button></div></div>`).join('')||'<p class="mu">尚無卡片</p>'}
+$('#deck').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say);if(t.dataset.del){cards=cards.filter(c=>String(c.id)!==t.dataset.del);sv();renderDeck()}});
+
+/* 設定 */
+$('#btn-set').onclick=async()=>{$('#key').value=S.key;$('#vault').value=S.vault;$('#model').value=S.model;$('#mode').value=S.mode;
+  const d=await idb('get').catch(()=>null);$('#fsinfo').textContent=d?'已連結資料夾：'+d.name:'';$('#m-set').classList.add('on')};
+$('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.model=$('#model').value.trim()||'gemini-2.5-flash';S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
+$('#lang').onchange=e=>{S.lang=e.target.value;sv();showArticle(S.article)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode==='fs')flushFS()});
+
+$('#lang').value=S.lang;showArticle(S.article);counts();
+if(!window.showDirectoryPicker&&S.mode==='fs'){S.mode='uri'}
+</script>
+</body>
+</html>
