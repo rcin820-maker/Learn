@@ -18,13 +18,15 @@ header{background:var(--p);border-bottom:1px solid var(--bd);padding:8px 12px;di
 button{background:var(--p2);color:var(--tx);border:1px solid var(--bd);padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer;touch-action:manipulation}
 button.pr{background:var(--pr);color:#0f172a;border:0;font-weight:600}
 button.ac{background:var(--ac);border:0;font-weight:600}
+button.chip{padding:6px 10px;border-radius:99px;font-size:13px}
 input,textarea,select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font-size:16px;outline:0;width:100%}
 select{width:auto}
 main{flex:1;overflow:hidden;position:relative}
 .view{display:none;height:100%;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
 .view.on{display:flex;flex-direction:column;gap:10px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--p);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;border-radius:0;background:none;color:var(--mu);padding:10px 2px;font-size:12px}
+nav{display:flex;overflow-x:auto;background:var(--p);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 62px;border:0;border-radius:0;background:none;color:var(--mu);padding:10px 2px;font-size:12px}
 nav button.on{color:var(--pr);font-weight:700}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .box{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:12px}
@@ -45,7 +47,21 @@ nav button.on{color:var(--pr);font-weight:700}
 .modal.on{display:flex}
 .mb{background:var(--p);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 #yt{display:none;aspect-ratio:16/9;width:100%;border:0;border-radius:10px}
-#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:99}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:99;text-align:center;max-width:90%}
+.okw{color:#86efac}.badw{color:#fca5a5;text-decoration:underline wavy}
+.big{font-size:34px;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.tile{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.tile b{font-size:22px;display:block;color:var(--pr)}
+.pg{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:6px}.pg i{display:block;height:100%;background:var(--ok)}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{border-radius:3px;background:#0f172a;display:block}
+.heat i.l1{background:rgba(56,189,248,.3)}.heat i.l2{background:rgba(56,189,248,.55)}.heat i.l3{background:rgba(56,189,248,.8)}.heat i.l4{background:#38bdf8}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px}
+.bars div{flex:1;background:var(--pr);border-radius:3px 3px 0 0;min-height:2px}
+.bars.er div{background:var(--wa)}
+.qrow{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.7}
+.qrow input{margin-top:4px}
 </style>
 </head>
 <body>
@@ -59,11 +75,14 @@ nav button.on{color:var(--pr);font-weight:700}
 </header>
 
 <main>
+  <!-- 閱讀 -->
   <section id="v-reader" class="view on">
     <div class="row">
       <button class="pr" data-open="m-src">📥 匯入內容</button>
-      <span class="mu">文章 / Kindle / YouTube / 網址。點單字或長按選取片語</span>
+      <button id="go-shadow">🎤 跟讀這篇</button>
+      <button id="go-factory">🏭 用這篇製卡</button>
     </div>
+    <span class="mu">文章 / Kindle / YouTube / 網址。點單字或長按選取片語查字</span>
     <iframe id="yt" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
     <div id="reader" class="box reader"></div>
     <div class="box">
@@ -74,15 +93,33 @@ nav button.on{color:var(--pr);font-weight:700}
     </div>
   </section>
 
-  <section id="v-coach" class="view">
-    <div class="row"><input id="scn" style="flex:1" value="日常咖啡廳點餐與閒聊"><button id="btn-clr">🗑️</button></div>
-    <div id="chat" class="box" style="flex:1;min-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:10px"><div class="msg a">用目標語言輸入你想說的話，我會回應並指出更道地的講法。</div></div>
-    <div class="row"><input id="ci" style="flex:1" placeholder="輸入外文句子…"><button class="pr" id="btn-send">發送</button></div>
+  <!-- 跟讀 -->
+  <section id="v-shadow" class="view">
+    <div class="row" style="justify-content:space-between"><span class="badge">🎤 影子跟讀教練</span><span id="sh-info" class="mu"></span></div>
+    <div class="box" id="sh-sent" style="font-size:20px;line-height:1.8"></div>
+    <div class="row">
+      <button id="sh-prev">◀</button><button id="sh-play">🔊 示範</button><button id="sh-slow">🐢 慢速</button><button id="sh-next">▶</button>
+    </div>
+    <button id="sh-rec" class="pr" style="padding:16px;font-size:16px">🎤 按下開始跟讀</button>
+    <div class="box" id="sh-res" style="display:none"></div>
+    <p class="mu">句子來自「閱讀」頁目前載入的文章或影片逐字稿。念完後按 ⏹ 結束，系統會逐字標出漏掉或念錯的地方。</p>
   </section>
 
+  <!-- 教練 / 模擬 -->
+  <section id="v-coach" class="view">
+    <div class="row"><button id="md-coach" class="pr">💬 教練</button><button id="md-sim">🎭 情境模擬</button></div>
+    <div class="row"><input id="scn" style="flex:1" value="日常咖啡廳點餐與閒聊"><button id="btn-clr">🗑️</button></div>
+    <div class="row" id="chips"></div>
+    <div class="row" id="simbar" style="display:none"><button id="sim-start" class="pr">▶ 開始情境</button><button id="sim-hint">💡 我卡住了</button><button id="sim-end" class="ac">🏁 結束看報告</button></div>
+    <div id="chat" class="box" style="flex:1;min-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row"><input id="ci" style="flex:1" placeholder="輸入或按 🎤 說話…"><button id="btn-mic">🎤</button><button class="pr" id="btn-send">發送</button></div>
+  </section>
+
+  <!-- Anki -->
   <section id="v-anki" class="view">
     <div class="row" style="justify-content:space-between">
-      <label class="mu"><input type="checkbox" id="dict" style="width:auto"> 🎧 聽寫模式</label><span id="prog" class="mu"></span>
+      <div class="row"><label class="mu"><input type="checkbox" id="dict" style="width:auto"> 🎧 聽寫</label><label class="mu"><input type="checkbox" id="clz" style="width:auto"> ✂️ 填空</label></div>
+      <span id="prog" class="mu"></span>
     </div>
     <div id="card" class="box flash"></div>
     <button id="btn-show" class="pr" style="padding:14px">顯示答案（空白鍵）</button>
@@ -92,17 +129,52 @@ nav button.on{color:var(--pr);font-weight:700}
     </div>
   </section>
 
+  <!-- 卡片工廠 -->
+  <section id="v-factory" class="view">
+    <div class="box">
+      <b>🏭 Anki 卡片工廠</b>
+      <p class="mu" style="margin:4px 0 8px">貼上文章、影片逐字稿或 Kindle 標註，AI 會挑出你可能不會的字，並附上例句與填空題。</p>
+      <textarea id="fa-text" rows="5" placeholder="貼上外文內容…"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="fa-use">📖 用閱讀頁內容</button>
+        <select id="fa-level"></select>
+        <select id="fa-n"><option>10</option><option selected>20</option><option>30</option></select><span class="mu">個</span>
+      </div>
+      <button class="pr" id="fa-go" style="width:100%;margin-top:8px;padding:12px">✨ 產生卡片</button>
+    </div>
+    <div id="fa-out" class="box" style="display:none"></div>
+    <div class="row"><button id="fa-add" class="pr" style="display:none">＋ 加入選取的卡片</button></div>
+    <div class="row"><button data-exp="basic">⬇️ 匯出 Anki（基本卡）</button><button data-exp="cloze">⬇️ 匯出 Anki（填空卡）</button></div>
+  </section>
+
+  <!-- 錯題本 -->
+  <section id="v-errors" class="view">
+    <div class="box"><b>📒 錯題本</b> <span id="er-sum" class="mu"></span><div id="er-bars" style="margin-top:8px"></div></div>
+    <div class="row"><button class="pr" id="er-report">🧠 弱點報告</button><button class="pr" id="er-quiz">📝 針對弱點出題</button></div>
+    <div id="er-ai"></div>
+    <div class="box" id="er-list"></div>
+  </section>
+
+  <!-- 儀表板 -->
+  <section id="v-dash" class="view"><div id="dash"></div></section>
+
+  <!-- 單字庫 -->
   <section id="v-deck" class="view">
     <div class="row" style="justify-content:space-between"><b>卡片庫（<span id="tot">0</span>）</b>
-      <div class="row"><button data-open="m-imp">📥 匯入 .md</button><button id="btn-all">🟣 全部重新同步</button></div></div>
+      <div class="row"><button data-open="m-imp">📥 匯入 .md</button><button id="btn-all">🟣 重新同步全部</button></div></div>
+    <div class="row"><button data-exp="basic">⬇️ 匯出 Anki（基本）</button><button data-exp="cloze">⬇️ 匯出 Anki（填空）</button></div>
     <div class="box" id="deck"></div>
   </section>
 </main>
 
 <nav id="nav">
   <button class="on" data-tab="reader">📖<br>閱讀</button>
-  <button data-tab="coach">💬<br>教練</button>
+  <button data-tab="shadow">🎤<br>跟讀</button>
+  <button data-tab="coach">💬<br>對話</button>
   <button data-tab="anki">🧠<br>複習 <span id="due">0</span></button>
+  <button data-tab="factory">🏭<br>製卡</button>
+  <button data-tab="errors">📒<br>錯題</button>
+  <button data-tab="dash">📊<br>數據</button>
   <button data-tab="deck">🗂️<br>單字庫</button>
 </nav>
 <div id="toast"></div>
@@ -142,10 +214,10 @@ nav button.on{color:var(--pr);font-weight:700}
   <input id="model" placeholder="auto">
   <label class="mu">Obsidian Vault 名稱（iPhone / URI 同步用）</label>
   <input id="vault" placeholder="MyVault">
-  <label class="mu">Obsidian 同步方式</label>
+  <label class="mu">Obsidian 每日筆記同步方式</label>
   <select id="mode" style="width:100%">
     <option value="fs">電腦：選擇 Vault 資料夾，自動寫入（Chrome/Edge）</option>
-    <option value="uri">手機：累積 5 張自動跳轉 Obsidian 寫入</option>
+    <option value="uri">手機：累積約 6 次變動後，自動跳轉 Obsidian 寫入</option>
     <option value="off">手動</option>
   </select>
   <button id="pick">📂 選擇 Vault 資料夾（電腦）</button>
@@ -158,40 +230,125 @@ nav button.on{color:var(--pr);font-weight:700}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const sv=()=>{try{localStorage.setItem('lv_cards',JSON.stringify(cards));localStorage.setItem('lv_set',JSON.stringify(S));localStorage.setItem('lv_pend',JSON.stringify(pend))}catch(e){}counts()};
-let S=Object.assign({model:'auto',key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
+
+/*PURE-START*/
+const ymd=(d=new Date())=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const one=s=>String(s??'').replace(/\s*\n\s*/g,' ').trim();
+const wl=w=>one(w).replace(/[\[\]|#^\\\/:*?"<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
+const normTok=w=>String(w).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}']/gu,'');
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const eqTok=(a,b)=>a===b||(a.length>=5&&b.length>=5&&lev(a,b)<=1);
+function alignHits(ref,hyp){
+  const n=ref.length,m=hyp.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=eqTok(ref[i-1],hyp[j-1])?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const hit=new Array(n).fill(false);let i=n,j=m;
+  while(i>0&&j>0){if(eqTok(ref[i-1],hyp[j-1])){hit[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  return hit}
+function scoreSentence(sentence,heard,lang){
+  const ja=lang.startsWith('ja');
+  const toks=ja?[...sentence]:sentence.split(/\s+/).filter(Boolean);
+  const items=toks.map(d=>({d,n:normTok(d),hit:null}));
+  const refI=items.filter(x=>x.n);
+  const hyp=(ja?[...heard]:heard.split(/\s+/)).map(normTok).filter(Boolean);
+  const hits=alignHits(refI.map(x=>x.n),hyp);
+  refI.forEach((x,i)=>x.hit=hits[i]);
+  const score=refI.length?Math.round(hits.filter(Boolean).length/refI.length*100):0;
+  return {score,items,missed:refI.filter(x=>!x.hit).map(x=>x.d.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''))}}
+function splitSentences(t,lang){
+  const re=lang.startsWith('ja')?/[^。！？!?\n]+[。！？!?]*/g:/[^.!?\n]+(?:[.!?]+["'”’)\]]*|$)/g;
+  return (String(t).match(re)||[]).map(s=>s.trim()).filter(s=>s.replace(/[^\p{L}]/gu,'').length>=3)}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function findIn(s,w,lang){
+  if(!s||!w)return null;
+  if(lang&&lang.startsWith('ja')){const i=s.indexOf(w);return i<0?null:{start:i,text:w}}
+  const m=new RegExp('(^|[^\\p{L}\\p{N}])('+reEsc(w)+')(?![\\p{L}\\p{N}])','iu').exec(s);
+  return m?{start:m.index+m[1].length,text:m[2]}:null}
+function mkCloze(s,w,lang){const f=findIn(s,w,lang);return f?s.slice(0,f.start)+'____'+s.slice(f.start+f.text.length):null}
+function mkAnkiCloze(s,w,lang,hint){const f=findIn(s,w,lang);if(!f)return null;const h=String(hint||'').replace(/[:{}]/g,'').slice(0,20);
+  return s.slice(0,f.start)+'{{c1::'+f.text+(h?'::'+h:'')+'}}'+s.slice(f.start+f.text.length)}
+const ah=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
+const tagOf=c=>'LinguaVault lang_'+(c.lang||'en-US');
+function ankiBasic(cards){
+  const rows=cards.map(c=>[ah(c.word),ah(c.meaning)+(c.example?'<br><i>'+ah(c.example)+'</i>':'')+(c.exampleZh?'<br>'+ah(c.exampleZh):''),tagOf(c)].join('\t'));
+  return '#separator:tab\n#html:true\n#notetype:Basic\n#deck:LinguaVault\n#tags column:3\n'+rows.join('\n')+'\n'}
+function ankiCloze(cards){
+  const rows=[];
+  for(const c of cards){const t=mkAnkiCloze(c.example,c.word,c.lang,c.meaning);if(t)rows.push([ah(t),'<b>'+ah(c.word)+'</b>：'+ah(c.meaning)+(c.exampleZh?'<br>'+ah(c.exampleZh):''),tagOf(c)].join('\t'))}
+  return {count:rows.length,text:'#separator:tab\n#html:true\n#notetype:Cloze\n#deck:LinguaVault\n#tags column:3\n'+rows.join('\n')+'\n'}}
+function dailyMd(date,ev,revs,cards){
+  const day=t=>ymd(new Date(t))===date;
+  const E=ev.filter(e=>day(e.t)),R=revs.filter(r=>day(r.t));
+  const adds=E.filter(e=>e.k==='add'),errs=E.filter(e=>e.k==='err'),sh=E.filter(e=>e.k==='shadow'),chat=E.filter(e=>e.k==='chat'||e.k==='sim');
+  const ok=R.filter(r=>r.q>=3).length,ret=R.length?Math.round(ok/R.length*100):null;
+  const avg=sh.length?Math.round(sh.reduce((a,e)=>a+e.score,0)/sh.length):null;
+  const fl=l=>({'en-US':'EN','de-DE':'DE','ja-JP':'JA'}[l]||l||'');
+  let m=`---\ntags: [linguavault, daily]\ndate: ${date}\nreviews: ${R.length}\n${ret===null?'':'retention: '+ret+'\n'}---\n\n# 🗓 學習日誌 ${date}\n\n## 📊 今日數據\n- 複習 ${R.length} 張${ret===null?'':`（答對率 ${ret}%）`}\n- 新增 ${adds.length} 個單字\n- 跟讀 ${sh.length} 句${avg===null?'':`（平均 ${avg} 分）`}\n- 對話 ${chat.length} 句\n- 錯誤 ${errs.length} 個\n`;
+  if(adds.length)m+=`\n## 🆕 新單字\n`+adds.map(e=>`- [[${wl(e.word)}]] (${fl(e.lang)})：${one(e.meaning)}${e.example?`\n  - ${one(e.example)}`:''}`).join('\n')+'\n';
+  if(errs.length)m+=`\n## ❌ 今天的錯誤\n`+errs.map(e=>`- **${e.type||'其他'}**：${one(e.original)} → ${one(e.better)}${e.note?`（${one(e.note)}）`:''}`).join('\n')+'\n';
+  if(sh.length)m+=`\n## 🎤 跟讀\n`+sh.map(e=>`- ${e.score}%｜${one(e.ref)}`).join('\n')+'\n';
+  if(adds.length)m+=`\n## 🧠 閃卡（Spaced Repetition 外掛格式）\n`+adds.map(e=>`${one(e.word)}::${one(e.meaning)}`).join('\n')+'\n';
+  return m}
+const wordMd=(e,date)=>`---\ntags: [vocab, lang/${(e.lang||'en-US').slice(0,2)}]\nadded: ${date}\n---\n# ${wl(e.word)}\n\n${one(e.meaning)}\n${e.example?`\n> ${one(e.example)}\n`:''}\n學習日誌：[[LinguaVault/Daily/${date}|${date}]]\n`;
+function actMap(ev,revs){const m={};for(const e of ev){const d=ymd(new Date(e.t));m[d]=(m[d]||0)+1}for(const r of revs){const d=ymd(new Date(r.t));m[d]=(m[d]||0)+1}return m}
+function streakOf(m,today=new Date()){const d=new Date(today);let n=0;if(!m[ymd(d)])d.setDate(d.getDate()-1);while(m[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function pj(r){try{return JSON.parse(r)}catch(e){const m=String(r).match(/[\[{][\s\S]*[\]}]/);if(m){try{return JSON.parse(m[0])}catch(e2){}}return null}}
+/*PURE-END*/
+
+/* ---------- 狀態 ---------- */
+let S=Object.assign({model:'auto',key:'',vault:'',lang:'en-US',mode:'uri',goal:20,pendN:0,article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
 if(['gemini-2.5-flash','gemini-flash-latest'].includes(S.model))S.model='auto';
-let cards=ld('lv_cards',[]), pend=ld('lv_pend',[]);
-let cur={word:'',ctx:'',res:null}, cardNow=null, chatHist=[], clips={};
-
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+let cards=ld('lv_cards',[]);
+const D=Object.assign({ev:[],revs:[]},ld('lv_data',{}));
+let cur={word:'',ctx:'',res:null},cardNow=null,clips={};
+const LN={'en-US':'🇺🇸 英文','de-DE':'🇩🇪 德文','ja-JP':'🇯🇵 日文'};
+const sv=()=>{try{
+  if(D.ev.length>4000)D.ev=D.ev.slice(-4000);
+  if(D.revs.length>6000)D.revs=D.revs.slice(-6000);
+  localStorage.setItem('lv_cards',JSON.stringify(cards));localStorage.setItem('lv_set',JSON.stringify(S));localStorage.setItem('lv_data',JSON.stringify(D))}catch(e){}counts()};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 function counts(){const n=cards.filter(c=>c.due<=Date.now()).length;$('#due').textContent=n;$('#tot').textContent=cards.length;
-  const b=$('#sync');b.style.display=pend.length?'':'none';b.textContent='🟣 '+pend.length}
+  const b=$('#sync'),p=Math.ceil(S.pendN||0);b.style.display=(p>0&&S.mode!=='off')?'':'none';b.textContent='🟣 '+p}
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 
-/* 分頁 / Modal */
-$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('.view').forEach(v=>v.classList.remove('on'));$$('#nav button').forEach(x=>x.classList.remove('on'));
-  $('#v-'+b.dataset.tab).classList.add('on');b.classList.add('on');if(b.dataset.tab==='anki')nextCard();if(b.dataset.tab==='deck')renderDeck()});
+/* ---------- 分頁 / Modal ---------- */
+function goTab(t){$(`[data-tab="${t}"]`).click()}
+$$('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;$$('.view').forEach(v=>v.classList.remove('on'));$$('#nav button').forEach(x=>x.classList.remove('on'));
+  $('#v-'+t).classList.add('on');b.classList.add('on');b.scrollIntoView?.({inline:'center',block:'nearest'});
+  if(t==='anki')nextCard();if(t==='deck')renderDeck();if(t==='dash')renderDash();if(t==='errors')renderErrs();if(t==='shadow')renderShadow()});
 $$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).classList.add('on'));
 $$('[data-close]').forEach(b=>b.onclick=()=>$$('.modal').forEach(m=>m.classList.remove('on')));
 
-/* TTS（iOS 需在點擊中觸發） */
-function speak(t){if(!t)return;const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
+/* ---------- 語音：朗讀 / 辨識 ---------- */
+function speak(t,lang=S.lang,rate=.95){if(!t)return;const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
   if(ss.speaking||ss.pending)ss.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang=S.lang;u.rate=.95;u.volume=1;
-  const v=ss.getVoices().find(v=>v.lang.replace('_','-').startsWith(S.lang.slice(0,2)));if(v)u.voice=v;
+  const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;u.volume=1;
+  const vs=ss.getVoices(),L=lang.replace('_','-');
+  const v=vs.find(v=>v.lang.replace('_','-')===L)||vs.find(v=>v.lang.replace('_','-').startsWith(L.slice(0,2)));if(v)u.voice=v;
   u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('語音失敗：'+e.error+'（檢查靜音開關/音量）')};
   ss.speak(u);if(ss.paused)ss.resume()}
 if(window.speechSynthesis)speechSynthesis.getVoices();
 $('#btn-speak').onclick=()=>speak(cur.word);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function recErr(e){toast({'not-allowed':'請允許麥克風與語音辨識（設定→Safari→麥克風；並開啟 設定→一般→鍵盤→啟用聽寫）','service-not-allowed':'此環境不允許語音辨識，請改用 Safari 開啟','no-speech':'沒聽到聲音，再試一次','audio-capture':'找不到麥克風','network':'語音辨識需要網路','language-not-supported':'此語言不支援語音辨識'}[e]||'語音辨識失敗：'+e)}
+function startRec({onPartial,onEnd}){
+  if(!SR){toast('此瀏覽器不支援語音辨識（iPhone 請用 Safari，且需開啟「聽寫」）');return false}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  try{rec&&rec.abort()}catch(e){}
+  const r=new SR();rec=r;r.lang=S.lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  let fin='',done=false;const end=err=>{if(done)return;done=true;onEnd&&onEnd(fin,err)};
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;fin=t;onPartial&&onPartial(t)};
+  r.onerror=e=>end(e.error);r.onend=()=>end();
+  try{r.start()}catch(e){toast('無法啟動麥克風');return false}
+  return true}
 
-/* Gemini */
+/* ---------- Gemini ---------- */
 async function listModels(force){
   if(!force&&S.models?.length&&Date.now()-(S.modelsAt||0)<864e5)return S.models;
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':S.key}});
   const d=await r.json();if(d.error)throw new Error(d.error.message);
   const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
-  const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
-    .filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n));
+  const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n));
   ms.sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||ver(b)-ver(a));
   S.models=ms;S.modelsAt=Date.now();sv();return ms}
 async function gem(parts,{json=false,tools}={}){
@@ -199,7 +356,7 @@ async function gem(parts,{json=false,tools}={}){
   const body={contents:[{parts}]};
   if(json)body.generationConfig={responseMimeType:'application/json'};
   if(tools)body.tools=tools;
-  let chain=[];try{chain=await listModels()}catch(e){if(/API key|permission|invalid/i.test(e.message)){toast('API Key 無效：'+e.message.slice(0,40));return null}}
+  let chain=[];try{chain=[...await listModels()]}catch(e){if(/API key|permission|invalid/i.test(e.message)){toast('API Key 無效：'+e.message.slice(0,40));return null}}
   if(S.model&&S.model!=='auto')chain.unshift(S.model);
   chain=[...new Set([...chain.slice(0,4),'gemini-flash-latest'])];
   let last='';
@@ -215,8 +372,8 @@ async function gem(parts,{json=false,tools}={}){
     }catch(e){last=e.message;if(i>=chain.length-1)break}}
   S.modelsAt=0;toast('AI 錯誤：'+last.slice(0,60));return null}
 
-/* 閱讀：每個單字可點（日文用選取） */
-function showArticle(t){S.article=t;sv();const el=$('#reader');
+/* ---------- 閱讀 / 查字 ---------- */
+function showArticle(t){S.article=t;shI=0;sv();const el=$('#reader');
   if(S.lang.startsWith('ja')){el.textContent=t;return}
   el.innerHTML=t.split(/(\s+)/).map(p=>/^\s*$/.test(p)?esc(p):`<span class="w">${esc(p)}</span>`).join('')}
 async function lookup(text){
@@ -226,44 +383,64 @@ async function lookup(text){
   $('#lw').textContent=text;$('#lr').textContent='⏳ 解析中…';
   const r=await gem([{text:`你是語言家教。目標語言 ${S.lang}。請依語境解析「${text}」。上下文：「${cur.ctx}」。只回 JSON：{"pos":"詞性","meaning":"此語境的繁體中文釋義","example":"道地例句(外文)","exampleZh":"例句翻譯"}`}],{json:true});
   if(r===null){$('#lr').textContent='';return}
-  try{cur.res=JSON.parse(r);$('#lr').innerHTML=`<b>${esc(cur.res.pos)}</b> ${esc(cur.res.meaning)}<br><i>${esc(cur.res.example)}</i><br><span class="mu">${esc(cur.res.exampleZh)}</span>`}
-  catch(e){cur.res={meaning:r,example:cur.ctx};$('#lr').textContent=r}}
+  const o=pj(r);
+  if(o&&o.meaning){cur.res=o;$('#lr').innerHTML=`<b>${esc(o.pos)}</b> ${esc(o.meaning)}<br><i>${esc(o.example)}</i><br><span class="mu">${esc(o.exampleZh)}</span>`}
+  else{cur.res={meaning:r,example:cur.ctx};$('#lr').textContent=r}}
 $('#reader').addEventListener('click',e=>{const w=e.target.closest('.w');
   if(w&&getSelection().toString().trim()===''){$$('.w.hit').forEach(x=>x.classList.remove('hit'));w.classList.add('hit');speak(w.textContent);lookup(w.textContent)}});
 let selT;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{const s=getSelection();
   if(s.rangeCount&&!s.isCollapsed&&$('#reader').contains(s.anchorNode)){const t=s.toString().trim();if(t.split(/\s+/).length>1||S.lang.startsWith('ja'))lookup(t)}},700)});
 $('#btn-add').onclick=()=>{if(!cur.word)return toast('請先點選單字');const r=cur.res||{};
-  addCard(cur.word,(r.pos?r.pos+' ':'')+(r.meaning||'待補充'),r.example||cur.ctx)};
+  addCard(cur.word,(r.pos?r.pos+' ':'')+(r.meaning||'待補充'),r.example||cur.ctx,{exampleZh:r.exampleZh})};
+$('#go-shadow').onclick=()=>goTab('shadow');
+$('#go-factory').onclick=()=>{$('#fa-text').value=S.article;goTab('factory')};
 
-/* 卡片 + Obsidian 自動同步 */
-function addCard(word,meaning,example){
-  if(cards.some(c=>c.word.toLowerCase()===word.toLowerCase()))return toast('已存在：'+word);
-  const c={id:Date.now()+Math.random(),word,meaning,example,interval:0,ease:2.5,reps:0,due:Date.now()};
-  cards.unshift(c);enqueue(c);sv();toast('已加入：'+word)}
-const mdLine=c=>`${c.word}::${c.meaning.replace(/\n/g,' ')}${c.example?'（例：'+c.example.replace(/\n/g,' ')+'）':''}`;
-function enqueue(c){if(S.mode==='off')return;pend.push(mdLine(c));sv();
-  if(S.mode==='fs')flushFS();else if(S.mode==='uri'&&pend.length>=5)flushURI()}
+/* ---------- 卡片 ---------- */
+function addCard(word,meaning,example='',o={}){
+  word=String(word||'').trim();if(!word)return false;
+  if(cards.some(c=>c.word.toLowerCase()===word.toLowerCase()&&(c.lang||'en-US')===S.lang)){if(!o.quiet)toast('已存在：'+word);return false}
+  const c={id:Date.now()+Math.random(),word,meaning:meaning||'',example:example||'',exampleZh:o.exampleZh||'',cloze:o.cloze||mkCloze(example||'',word,S.lang)||'',lang:S.lang,created:Date.now(),interval:0,ease:2.5,reps:0,due:Date.now()};
+  cards.unshift(c);D.ev.push({t:c.created,k:'add',lang:S.lang,word,meaning:c.meaning,example:c.example});
+  touch(1);if(!o.quiet)toast('已加入：'+word);return true}
 
-// IndexedDB 保存資料夾 handle
+/* ---------- Obsidian 自動同步（每日筆記） ---------- */
+let fsT=null,flushing=false;
+function touch(n=1){S.pendN=(S.pendN||0)+n;sv();
+  if(S.mode==='fs'){clearTimeout(fsT);fsT=setTimeout(flushFS,2500)}else if(S.mode==='uri'&&S.pendN>=6)flushURI()}
 const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open('lv',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');
   o.onsuccess=()=>{const t=o.result.transaction('h',m==='get'?'readonly':'readwrite'),s=t.objectStore('h'),q=m==='get'?s.get('dir'):s.put(v,'dir');q.onsuccess=()=>res(q.result);q.onerror=rej};o.onerror=rej});
-async function flushFS(){if(!pend.length)return;
-  try{const dir=await idb('get');if(!dir)return;
-    if((await dir.queryPermission({mode:'readwrite'}))!=='granted'){return}   // 下次點擊時再請求
-    const sub=await dir.getDirectoryHandle('LinguaVault',{create:true}),fh=await sub.getFileHandle('Cards.md',{create:true});
-    const old=await (await fh.getFile()).text(),head=old?'':'#flashcards\n\n';
-    const w=await fh.createWritable();await w.write(old+head+pend.join('\n')+'\n');await w.close();
-    toast(`✅ 已自動寫入 Obsidian（${pend.length} 筆）`);pend=[];sv()}catch(e){}}
-document.addEventListener('click',async()=>{if(S.mode==='fs'&&pend.length){try{const d=await idb('get');if(d&&(await d.queryPermission({mode:'readwrite'}))==='prompt')await d.requestPermission({mode:'readwrite'});flushFS()}catch(e){}}},{capture:true});
-function flushURI(){if(!pend.length)return;if(!S.vault)return toast('請先在設定填 Vault 名稱');
-  const today=new Date().toISOString().slice(0,10),txt=pend.map(l=>l+'\n').join('');
-  pend=[];sv();location.href=`obsidian://new?vault=${encodeURIComponent(S.vault)}&file=${encodeURIComponent('LinguaVault/Cards')}&append=true&content=${encodeURIComponent(txt)}`}
+async function fsWrite(dir,path,text,{onlyIfMissing}={}){
+  let d=dir;for(const p of path.slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});
+  const name=path[path.length-1];
+  if(onlyIfMissing){try{await d.getFileHandle(name);return false}catch(e){}}
+  const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();return true}
+async function getDir(){const dir=await idb('get');if(!dir)return null;if((await dir.queryPermission({mode:'readwrite'}))!=='granted')return null;return dir}
+async function flushFS(){
+  if(flushing)return;flushing=true;
+  try{const dir=await getDir();if(!dir)return;
+    const date=ymd();
+    await fsWrite(dir,['LinguaVault','Daily',date+'.md'],dailyMd(date,D.ev,D.revs,cards));
+    for(const e of D.ev.filter(e=>e.k==='add'&&ymd(new Date(e.t))===date))await fsWrite(dir,['LinguaVault','Words',wl(e.word)+'.md'],wordMd(e,date),{onlyIfMissing:true});
+    S.pendN=0;sv();toast('✅ 已自動同步到 Obsidian')}
+  catch(e){}finally{flushing=false}}
+async function fsAll(){
+  try{const dir=await getDir();if(!dir)return toast('請先在設定選擇 Vault 資料夾並允許存取');
+    const dates=[...new Set([...D.ev.map(e=>ymd(new Date(e.t))),...D.revs.map(r=>ymd(new Date(r.t)))])];
+    for(const d of dates)await fsWrite(dir,['LinguaVault','Daily',d+'.md'],dailyMd(d,D.ev,D.revs,cards));
+    for(const c of cards)await fsWrite(dir,['LinguaVault','Words',wl(c.word)+'.md'],wordMd(c,ymd(new Date(c.created||Date.now()))),{onlyIfMissing:true});
+    S.pendN=0;sv();toast(`✅ 已同步 ${dates.length} 份日誌、${cards.length} 個單字筆記`)}
+  catch(e){toast('同步失敗：'+(e.message||e).toString().slice(0,40))}}
+function flushURI(){
+  if(!S.vault)return toast('請先在設定填 Vault 名稱');
+  const date=ymd(),mdText=dailyMd(date,D.ev,D.revs,cards);S.pendN=0;sv();
+  location.href=`obsidian://new?vault=${encodeURIComponent(S.vault)}&file=${encodeURIComponent('LinguaVault/Daily/'+date)}&overwrite=true&content=${encodeURIComponent(mdText)}`}
+document.addEventListener('click',async()=>{if(S.mode==='fs'&&S.pendN>0){try{const d=await idb('get');if(d&&(await d.queryPermission({mode:'readwrite'}))==='prompt')await d.requestPermission({mode:'readwrite'});flushFS()}catch(e){}}},{capture:true});
 $('#sync').onclick=()=>S.mode==='fs'?flushFS():flushURI();
-$('#btn-all').onclick=()=>{pend=cards.map(mdLine);sv();S.mode==='fs'?flushFS():(navigator.clipboard?.writeText(pend.join('\n')),toast('已複製全部 Markdown'))};
+$('#btn-all').onclick=()=>S.mode==='fs'?fsAll():flushURI();
 $('#pick').onclick=async()=>{if(!window.showDirectoryPicker)return toast('此瀏覽器不支援（iPhone 請用 URI 模式）');
   try{const d=await window.showDirectoryPicker({mode:'readwrite'});await idb('put',d);$('#fsinfo').textContent='已連結：'+d.name;S.mode='fs';$('#mode').value='fs'}catch(e){}};
 
-/* 匯入 */
+/* ---------- 匯入 ---------- */
 $('#go-paste').onclick=()=>{const t=$('#paste').value.trim();if(!t)return;$('#yt').style.display='none';showArticle(t);$('#m-src').classList.remove('on')};
 $('#go-url').onclick=async()=>{
   const u=$('#url').value.trim();if(!u)return;toast('⏳ AI 處理中，影片可能需 30～60 秒…');
@@ -285,58 +462,244 @@ $('#clip').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=a
   $$('#books [data-b]').forEach(b=>b.onclick=()=>{$('#yt').style.display='none';showArticle(clips[ks[b.dataset.b]].join('\n\n'));$('#m-src').classList.remove('on')})};
 $('#mdfile').onchange=async e=>{if(e.target.files[0])$('#imp').value=await e.target.files[0].text()};
 $('#go-imp').onclick=()=>{let n=0;$('#imp').value.split('\n').forEach(l=>{if(!l.includes('::'))return;
-  const p=l.split('::').map(s=>s.replace(/^[-*]\s*/,'').trim());if(p[0]&&p[1]){cards.unshift({id:Date.now()+Math.random(),word:p[0],meaning:p[1],example:p[2]||'',interval:0,ease:2.5,reps:0,due:Date.now()});n++}});
-  sv();renderDeck();$('#m-imp').classList.remove('on');toast(`匯入 ${n} 張`)};
+  const p=l.split('::').map(s=>s.replace(/^[-*]\s*/,'').trim());if(p[0]&&p[1]&&addCard(p[0],p[1],p[2]||'',{quiet:true}))n++});
+  renderDeck();$('#m-imp').classList.remove('on');toast(`匯入 ${n} 張`)};
 
-/* 教練 */
-async function send(){const i=$('#ci'),t=i.value.trim();if(!t)return;
-  bub('u',esc(t));i.value='';chatHist.push('學生：'+t);
-  const r=await gem([{text:`你是「${$('#scn').value}」場景的母語夥伴兼語言教練（目標語言 ${S.lang}）。對話紀錄：\n${chatHist.slice(-8).join('\n')}\n只回 JSON：{"reply":"用目標語言自然接話1-2句","correction":"繁體中文點評學生最後一句，指出錯誤並給更道地說法；全對則肯定並補一個進階用法","keyPhrase":"值得背的外文片語","keyMeaning":"繁體中文解釋"}`}],{json:true});
-  if(r===null)return;
-  try{const d=JSON.parse(r);chatHist.push('教練：'+d.reply);bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button><div class="fb">💡 ${esc(d.correction)}</div>${d.keyPhrase?`<div class="fb"><b>${esc(d.keyPhrase)}</b>｜${esc(d.keyMeaning)} <button data-kp="${esc(d.keyPhrase)}" data-km="${esc(d.keyMeaning)}" data-ke="${esc(d.reply)}" style="padding:2px 8px">＋入庫</button></div>`:''}`);speak(d.reply)}
-  catch(e){bub('a',esc(r))}}
+/* ---------- 🎤 跟讀教練 ---------- */
+let shI=0,shSents=[],shLast=null,shOn=false;
+function renderShadow(){
+  shSents=splitSentences(S.article,S.lang);if(shI>=shSents.length)shI=0;
+  const el=$('#sh-sent');$('#sh-res').style.display='none';shLast=null;
+  if(!shSents.length){el.textContent='請先到「閱讀」匯入文章或影片逐字稿';$('#sh-info').textContent='';return}
+  el.textContent=shSents[shI];$('#sh-info').textContent=`${shI+1} / ${shSents.length}`}
+function shMove(d){if(!shSents.length)return;shI=(shI+d+shSents.length)%shSents.length;renderShadow()}
+$('#sh-prev').onclick=()=>shMove(-1);$('#sh-next').onclick=()=>shMove(1);
+$('#sh-play').onclick=()=>speak(shSents[shI]);$('#sh-slow').onclick=()=>speak(shSents[shI],S.lang,.6);
+$('#sh-rec').onclick=()=>{
+  const btn=$('#sh-rec');
+  if(shOn){try{rec&&rec.stop()}catch(e){}return}
+  if(!shSents.length)return toast('請先匯入內容');
+  const ref=shSents[shI],box=$('#sh-res');
+  const ok=startRec({
+    onPartial:t=>{box.style.display='block';box.innerHTML='<span class="mu">辨識中：</span>'+esc(t)},
+    onEnd:(t,err)=>{shOn=false;btn.textContent='🎤 按下開始跟讀';if(err&&!t)return recErr(err);if(!t){box.style.display='none';return toast('沒聽到聲音，再試一次')}showShadow(ref,t)}});
+  if(ok){shOn=true;btn.textContent='⏹ 念完了，按此結束'}};
+function showShadow(ref,heard){
+  const r=scoreSentence(ref,heard,S.lang),ja=S.lang.startsWith('ja');
+  shLast={ref,heard,missed:r.missed,score:r.score};
+  D.ev.push({t:Date.now(),k:'shadow',lang:S.lang,score:r.score,ref});touch(1);
+  const face=r.score>=90?'🌟 很棒！':r.score>=70?'👍 不錯':r.score>=40?'💪 再加油':'🔁 再試一次';
+  $('#sh-res').style.display='block';
+  $('#sh-res').innerHTML=`<div class="big" style="color:${r.score>=85?'var(--ok)':r.score>=60?'var(--wa)':'var(--da)'}">${r.score}%</div><div>${face}</div>
+  <div style="font-size:19px;line-height:1.9;margin:8px 0">${r.items.map(x=>x.n&&x.hit===false?`<span class="badw">${esc(x.d)}</span>`:`<span class="okw">${esc(x.d)}</span>`).join(ja?'':' ')}</div>
+  <div class="mu">你念的：${esc(heard)}</div>
+  <div class="row" style="margin-top:10px"><button data-sh="again">🔁 再試</button><button data-sh="next" class="pr">下一句 ▶</button><button data-sh="tip">🤖 發音建議</button>${r.missed.length?'<button data-sh="miss">📌 念錯的字入庫</button>':''}</div><div id="sh-tip" class="fb" style="display:none"></div>`}
+$('#sh-res').addEventListener('click',async e=>{const a=e.target.dataset.sh;if(!a||!shLast)return;
+  if(a==='again'){$('#sh-res').style.display='none';$('#sh-rec').click()}
+  else if(a==='next')shMove(1);
+  else if(a==='tip'){const box=$('#sh-tip');box.style.display='block';box.textContent='⏳ 分析中…';
+    const r=await gem([{text:`學習者在跟讀「${shLast.ref}」（${S.lang}），語音辨識聽成「${shLast.heard}」，漏掉或念錯的字：${shLast.missed.join('、')||'無'}。請用繁體中文簡短（100 字內）說明：可能的發音問題、這些字的發音與重音要點（可用音標）、一個練習技巧。`}]);
+    box.innerHTML=r?md(r):'取得失敗，請再試一次'}
+  else if(a==='miss'){toast('⏳ 查詢釋義…');
+    const r=await gem([{text:`目標語言 ${S.lang}。句子：「${shLast.ref}」。請給下列單字的詞性與在此句中的繁體中文釋義：${shLast.missed.join('、')}。只回 JSON 陣列：[{"word":"辭書形","pos":"詞性","meaning":"釋義"}]`}],{json:true});
+    const arr=pj(r);if(!Array.isArray(arr))return toast('查詢失敗，請再試一次');
+    let n=0;arr.forEach(w=>{if(addCard(w.word,(w.pos?w.pos+' ':'')+(w.meaning||''),shLast.ref,{quiet:true}))n++});toast(`已加入 ${n} 張卡片`)}});
+
+/* ---------- 💬 教練 / 🎭 情境模擬 ---------- */
+let coachMode='coach',simOn=false,hist=[],lastPhrases=[];
+const PRESETS=['✈️ 機場入境海關','💼 工作面試','🏠 租房看屋','☕ 咖啡廳點餐','🏥 看醫生','🛍️ 退換貨客訴'];
+const ERR_TYPES='文法|時態|用字|介系詞|冠詞|語序|拼字|不自然';
+$('#chips').innerHTML=PRESETS.map(p=>`<button class="chip" data-sc="${esc(p)}">${esc(p)}</button>`).join('');
 function bub(c,h){const b=$('#chat'),d=document.createElement('div');d.className='msg '+c;d.innerHTML=h;b.appendChild(d);b.scrollTop=b.scrollHeight}
-$('#chat').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say);if(t.dataset.kp){addCard(t.dataset.kp,t.dataset.km,t.dataset.ke);t.disabled=true}});
+function resetChat(){$('#chat').innerHTML='';hist=[];simOn=false;
+  bub('a',coachMode==='sim'?'選好情境後按「▶ 開始情境」。過程中我不會打斷你，結束後給你完整報告。卡住時可按「💡 我卡住了」。':'用目標語言輸入或說出你想說的話，我會回應並指出更道地的講法，錯誤會自動記入錯題本。')}
+function setMode(m){const ch=m!==coachMode;coachMode=m;$('#md-coach').classList.toggle('pr',m==='coach');$('#md-sim').classList.toggle('pr',m==='sim');$('#simbar').style.display=m==='sim'?'flex':'none';if(ch)resetChat()}
+$('#md-coach').onclick=()=>setMode('coach');$('#md-sim').onclick=()=>setMode('sim');
+$('#chips').onclick=e=>{const b=e.target.closest('[data-sc]');if(!b)return;$('#scn').value=b.dataset.sc.replace(/^\S+\s/,'');coachMode='';setMode('sim')};
+$('#btn-clr').onclick=resetChat;
+const hText=()=>hist.slice(-12).map(x=>(x.r==='u'?'學生：':'對方：')+x.t).join('\n');
+const ul=(t,a)=>(a&&a.length)?`<div class="fb"><b>${t}</b><br>${a.map(x=>'・'+esc(x)).join('<br>')}</div>`:'';
+function logErrs(arr,src){(arr||[]).forEach(e=>{if(e&&(e.original||e.better))D.ev.push({t:Date.now(),k:'err',lang:S.lang,type:e.type||'其他',original:e.original||'',better:e.better||'',note:e.note||'',src})})}
+async function send(){
+  const i=$('#ci'),t=i.value.trim();if(!t)return;
+  if(coachMode==='sim'&&!simOn)return toast('請先按「▶ 開始情境」');
+  bub('u',esc(t));i.value='';hist.push({r:'u',t});
+  D.ev.push({t:Date.now(),k:coachMode==='sim'?'sim':'chat',lang:S.lang});touch(.3);
+  const scn=$('#scn').value;
+  if(coachMode==='sim'){
+    const r=await gem([{text:`你正在進行角色扮演情境「${scn}」，你扮演該情境中的對方（目標語言 ${S.lang}）。規則：完全保持角色、只用目標語言、每次 1-2 句、自然推進情境、不要糾正或評論學生的錯誤、不要翻譯。對話：\n${hText()}\n只回 JSON：{"reply":"你的下一句台詞"}`}],{json:true});
+    if(r===null)return;const d=pj(r)||{reply:r};hist.push({r:'a',t:d.reply});
+    bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button>`);speak(d.reply);return}
+  const r=await gem([{text:`你是「${scn}」場景的母語夥伴兼語言教練（目標語言 ${S.lang}）。對話紀錄：\n${hText()}\n只回 JSON：{"reply":"用目標語言自然接話1-2句","correction":"繁體中文點評學生最後一句；全對則肯定並補一個進階用法","errors":[{"type":"${ERR_TYPES} 擇一","original":"學生原句中錯的片段","better":"更道地說法","note":"繁體中文一句話原因"}],"keyPhrase":"值得背的外文片語","keyMeaning":"繁體中文解釋"}。沒有錯誤時 errors 給空陣列。`}],{json:true});
+  if(r===null)return;
+  const d=pj(r);if(!d||!d.reply){bub('a',esc(r));return}
+  hist.push({r:'a',t:d.reply});logErrs(d.errors,'chat');if((d.errors||[]).length)touch(1);
+  bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button><div class="fb">💡 ${esc(d.correction)}</div>${(d.errors||[]).length?`<div class="fb">📒 已記入錯題本：${d.errors.map(e=>esc(e.original)+' → '+esc(e.better)).join('；')}</div>`:''}${d.keyPhrase?`<div class="fb"><b>${esc(d.keyPhrase)}</b>｜${esc(d.keyMeaning)} <button data-kp="${esc(d.keyPhrase)}" data-km="${esc(d.keyMeaning)}" data-ke="${esc(d.reply)}" style="padding:2px 8px">＋入庫</button></div>`:''}`);
+  speak(d.reply)}
 $('#btn-send').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
-$('#btn-clr').onclick=()=>{$('#chat').innerHTML='';chatHist=[]};
+let micOn=false;
+$('#btn-mic').onclick=()=>{if(micOn){try{rec&&rec.stop()}catch(e){}return}
+  const ok=startRec({onPartial:t=>$('#ci').value=t,onEnd:(t,err)=>{micOn=false;$('#btn-mic').textContent='🎤';if(err&&!t)return recErr(err);if(t)$('#ci').value=t}});
+  if(ok){micOn=true;$('#btn-mic').textContent='⏹'}};
+$('#sim-start').onclick=async()=>{
+  hist=[];$('#chat').innerHTML='';simOn=true;
+  const r=await gem([{text:`你正在進行角色扮演情境「${$('#scn').value}」，你扮演該情境中的對方（目標語言 ${S.lang}）。請自然地說出開場第一句台詞（1-2 句，不要翻譯）。只回 JSON：{"reply":"台詞"}`}],{json:true});
+  if(r===null){simOn=false;return}const d=pj(r)||{reply:r};hist.push({r:'a',t:d.reply});
+  bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button>`);speak(d.reply)};
+$('#sim-hint').onclick=async()=>{
+  if(!simOn)return toast('請先開始情境');
+  const r=await gem([{text:`情境「${$('#scn').value}」，目標語言 ${S.lang}。對話：\n${hText()}\n請給學生 3 個可以接下去的回答（由簡單到進階）。只回 JSON：{"options":[{"text":"外文","zh":"繁體中文意思"}]}`}],{json:true});
+  const d=pj(r);if(!d||!d.options)return toast('取得失敗，請再試一次');
+  bub('a','💡 可以這樣說：'+d.options.map(o=>`<div class="fb"><b>${esc(o.text)}</b><br><span class="mu">${esc(o.zh)}</span> <button data-fill="${esc(o.text)}" style="padding:2px 8px">用這句</button></div>`).join(''))};
+$('#sim-end').onclick=async()=>{
+  if(!simOn||hist.filter(x=>x.r==='u').length<2)return toast('至少說兩句話再結束');
+  bub('a','⏳ 正在產生情境報告…');
+  const full=hist.slice(-30).map(x=>(x.r==='u'?'學生：':'對方：')+x.t).join('\n');
+  const r=await gem([{text:`你是語言教練。學生在情境「${$('#scn').value}」（目標語言 ${S.lang}）中進行了以下角色扮演對話，請給完整評估。\n對話：\n${full}\n只回 JSON：{"score":0到100的整數,"summary":"繁體中文 2-3 句總評","goods":["做得好的地方（繁中）"],"errors":[{"type":"${ERR_TYPES} 擇一","original":"學生原話中的錯誤片段","better":"更道地說法","note":"繁中原因"}],"phrases":[{"phrase":"值得學的外文片語","meaning":"繁中解釋"}],"next":"下次練習建議（繁中一句）"}`}],{json:true});
+  const d=pj(r);if(!d)return toast('報告產生失敗，請再按一次');
+  simOn=false;logErrs(d.errors,'sim');D.ev.push({t:Date.now(),k:'simdone',lang:S.lang,score:+d.score||0});touch(1);
+  lastPhrases=(d.phrases||[]).filter(p=>p&&p.phrase);
+  bub('a',`<b>🏁 情境報告｜${esc(d.score)} 分</b><div class="fb">${esc(d.summary)}</div>${ul('👍 做得好',d.goods)}${ul('❌ 錯誤（已記入錯題本）',(d.errors||[]).map(e=>`${e.original} → ${e.better}（${e.note||''}）`))}${ul('📚 值得學的說法',lastPhrases.map(p=>`${p.phrase}：${p.meaning}`))}${d.next?`<div class="fb">🎯 ${esc(d.next)}</div>`:''}${lastPhrases.length?'<div class="fb"><button data-allph="1" class="pr">＋ 全部入庫</button></div>':''}`)};
+$('#chat').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.say)speak(t.dataset.say);
+  if(t.dataset.fill){$('#ci').value=t.dataset.fill;$('#ci').focus()}
+  if(t.dataset.kp){addCard(t.dataset.kp,t.dataset.km,t.dataset.ke);t.disabled=true}
+  if(t.dataset.allph){let n=0;lastPhrases.forEach(p=>{if(addCard(p.phrase,p.meaning,'',{quiet:true}))n++});toast(`已加入 ${n} 張`);t.disabled=true}});
 
-/* Anki（簡化 SM-2） */
+/* ---------- 🧠 Anki 複習 ---------- */
 function nextCard(){counts();const due=cards.filter(c=>c.due<=Date.now()).sort((a,b)=>a.due-b.due);$('#prog').textContent=`待複習 ${due.length} 張`;
   $('#rate').style.display='none';
   if(!due.length){cardNow=null;$('#card').innerHTML='<p class="mu">🎉 今天複習完成！</p>';$('#btn-show').style.display='none';return}
   cardNow=due[0];$('#btn-show').style.display='';
-  if($('#dict').checked){$('#card').innerHTML='<button class="pr" id="rp">🔊 播放</button><input id="dq" placeholder="輸入你聽到的內容" style="text-align:center">';$('#rp').onclick=()=>speak(cardNow.word)}
-  else $('#card').innerHTML=`<h2>${esc(cardNow.word)}</h2><button id="rp">🔊</button>`,$('#rp').onclick=()=>speak(cardNow.word)}
-function reveal(){if(!cardNow||$('#rate').style.display==='grid')return;const c=cardNow;
+  const L=cardNow.lang||'en-US';
+  if($('#dict').checked){$('#card').innerHTML='<button class="pr" id="rp">🔊 播放</button><input id="dq" placeholder="輸入你聽到的內容" style="text-align:center">';$('#rp').onclick=()=>speak(cardNow.word,L)}
+  else if($('#clz').checked&&cardNow.cloze){$('#card').innerHTML=`<div style="font-size:20px;line-height:1.7">${esc(cardNow.cloze)}</div><div class="mu">${esc(cardNow.exampleZh||'想想看空格該填什麼')}</div>`}
+  else{$('#card').innerHTML=`<h2>${esc(cardNow.word)}</h2><button id="rp">🔊</button>`;$('#rp').onclick=()=>speak(cardNow.word,L)}}
+function reveal(){if(!cardNow||$('#rate').style.display==='grid')return;const c=cardNow,L=c.lang||'en-US';
   const dq=$('#dq')?.value.trim();const chk=dq?(dq.toLowerCase()===c.word.toLowerCase()?'✅ 正確<br>':'❌ 你輸入：'+esc(dq)+'<br>'):'';
-  $('#card').innerHTML=`${chk}<h2>${esc(c.word)}</h2><div>${esc(c.meaning)}</div><p class="mu"><i>${esc(c.example)}</i></p><button id="rp">🔊 例句</button>`;
-  $('#rp').onclick=()=>speak(c.example||c.word);
+  $('#card').innerHTML=`${chk}<h2>${esc(c.word)}</h2><div>${esc(c.meaning)}</div><p class="mu"><i>${esc(c.example)}</i></p>${c.exampleZh?`<p class="mu">${esc(c.exampleZh)}</p>`:''}<button id="rp">🔊 例句</button>`;
+  $('#rp').onclick=()=>speak(c.example||c.word,L);
   const g=c.reps===0?1:Math.max(1,Math.round(c.interval*c.ease));$('#lg').textContent=g+' 天';$('#le').textContent=Math.max(4,Math.round(g*1.3*(c.reps?1:3)))+' 天';
   $('#btn-show').style.display='none';$('#rate').style.display='grid'}
-function rate(q){const c=cardNow,D=864e5;if(!c)return;
+function rate(q){const c=cardNow,D1=864e5;if(!c)return;
   if(q===1){c.reps=0;c.interval=0;c.due=Date.now()+6e4}
   else if(q===2){c.interval=Math.max(1,c.interval*1.2);c.ease=Math.max(1.3,c.ease-.15);c.due=Date.now()+12*36e5}
-  else{c.interval=c.reps===0?(q===4?4:1):c.reps===1?(q===4?7:3):Math.round(c.interval*c.ease*(q===4?1.3:1));c.reps++;if(q===4)c.ease+=.15;c.due=Date.now()+c.interval*D}
-  sv();nextCard()}
-$('#btn-show').onclick=reveal;$$('#rate button').forEach(b=>b.onclick=()=>rate(+b.dataset.q));$('#dict').onchange=nextCard;
+  else{c.interval=c.reps===0?(q===4?4:1):c.reps===1?(q===4?7:3):Math.round(c.interval*c.ease*(q===4?1.3:1));c.reps++;if(q===4)c.ease+=.15;c.due=Date.now()+c.interval*D1}
+  D.revs.push({t:Date.now(),q,lang:c.lang||'en-US'});touch(.2);sv();nextCard()}
+$('#btn-show').onclick=reveal;$$('#rate button').forEach(b=>b.onclick=()=>rate(+b.dataset.q));$('#dict').onchange=nextCard;$('#clz').onchange=nextCard;
 document.addEventListener('keydown',e=>{if(!$('#v-anki').classList.contains('on')||e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();reveal()}else if('1234'.includes(e.key)&&$('#rate').style.display==='grid')rate(+e.key)});
 
-/* 單字庫 */
-function renderDeck(){counts();$('#deck').innerHTML=cards.map(c=>`<div class="item"><div><b>${esc(c.word)}</b><div class="mu">${esc(c.meaning.slice(0,70))}</div><div class="mu">下次：${new Date(c.due).toLocaleDateString()}・複習 ${c.reps} 次</div></div>
-  <div class="row" style="flex-wrap:nowrap"><button data-say="${esc(c.word)}">🔊</button><button data-del="${c.id}" style="color:var(--da)">✕</button></div></div>`).join('')||'<p class="mu">尚無卡片</p>'}
-$('#deck').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say);if(t.dataset.del){cards=cards.filter(c=>String(c.id)!==t.dataset.del);sv();renderDeck()}});
+/* ---------- 🏭 卡片工廠 ---------- */
+let faItems=[];
+const levels=()=>S.lang.startsWith('ja')?['N5','N4','N3','N2','N1']:['A2','B1','B2','C1'];
+function fillLevels(){const s=$('#fa-level');s.innerHTML=levels().map(l=>`<option>${l}</option>`).join('');s.selectedIndex=1}
+$('#fa-use').onclick=()=>{$('#fa-text').value=S.article};
+$('#fa-go').onclick=async()=>{
+  const txt=$('#fa-text').value.trim();if(txt.length<30)return toast('內容太短，請貼上一段文章');
+  const out=$('#fa-out');out.style.display='block';out.innerHTML='<p class="mu">⏳ AI 挑字中…</p>';$('#fa-add').style.display='none';
+  const r=await gem([{text:`你是語言教學專家。目標語言 ${S.lang}。學習者程度 ${$('#fa-level').value}。請從下列文本挑出 ${$('#fa-n').value} 個此程度學習者可能不熟、最值得學的單字/片語/搭配詞（排除太簡單的字與專有名詞），使用辭書形。只回 JSON 陣列：[{"word":"辭書形","pos":"詞性","meaning":"此語境的繁體中文釋義","sentence":"文本中包含該字的原句（逐字照抄）","sentenceZh":"該句繁體中文翻譯","cloze":"把 sentence 中該字（含變化形）換成 ____ 的句子"}]\n\n文本：\n"""${txt.slice(0,6000)}"""`}],{json:true});
+  const arr=pj(r);
+  if(!Array.isArray(arr)||!arr.length){out.innerHTML='<p class="mu">產生失敗，請再試一次（或縮短內容）。</p>';return}
+  faItems=arr.filter(x=>x&&x.word);
+  out.innerHTML=faItems.map((x,i)=>{const dup=cards.some(c=>c.word.toLowerCase()===String(x.word).toLowerCase()&&(c.lang||'en-US')===S.lang);
+    return `<label class="item" style="align-items:flex-start"><input type="checkbox" data-fi="${i}" style="width:auto;margin-top:4px" ${dup?'':'checked'}><div style="flex:1"><b>${esc(x.word)}</b> <span class="mu">${esc(x.pos)}</span>${dup?' <span class="badge">已有</span>':''}<div>${esc(x.meaning)}</div><div class="mu"><i>${esc(x.sentence)}</i></div></div></label>`}).join('');
+  $('#fa-add').style.display=''};
+$('#fa-add').onclick=()=>{let n=0;
+  $$('#fa-out [data-fi]:checked').forEach(cb=>{const x=faItems[+cb.dataset.fi];
+    const cl=mkCloze(x.sentence||'',x.word,S.lang)||(/____/.test(x.cloze||'')?x.cloze:'');
+    if(addCard(x.word,(x.pos?x.pos+' ':'')+x.meaning,x.sentence||'',{exampleZh:x.sentenceZh,cloze:cl,quiet:true}))n++});
+  toast(`已加入 ${n} 張卡片`);$('#fa-out').innerHTML='<p class="mu">✅ 完成。可到「複習」開始，或匯出到 Anki。</p>';$('#fa-add').style.display='none'};
 
-/* 設定 */
-$('#test').onclick=async()=>{if(!$('#key').value.trim()&&!S.key)return toast('請先填 API Key');S.key=$('#key').value.trim()||S.key;toast('偵測中…');try{const m=await listModels(true);toast(m.length?'可用：'+m.slice(0,3).join('、'):'沒有可用的 Flash 模型')}catch(e){toast('失敗：'+e.message.slice(0,60))}};
-window.addEventListener('error',e=>toast('程式錯誤：'+e.message));window.addEventListener('unhandledrejection',e=>toast('錯誤：'+(e.reason?.message||e.reason)));
+/* ---------- Anki 匯出 ---------- */
+async function shareOrDownload(name,text){
+  const file=new File([text],name,{type:'text/plain'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},1500)}
+$$('[data-exp]').forEach(b=>b.onclick=()=>{
+  if(!cards.length)return toast('還沒有卡片');
+  if(b.dataset.exp==='basic'){shareOrDownload('LinguaVault-basic.txt',ankiBasic(cards));toast('Anki：檔案 → 匯入，選此 .txt')}
+  else{const r=ankiCloze(cards);if(!r.count)return toast('沒有含例句的卡片可做填空');shareOrDownload('LinguaVault-cloze.txt',r.text);toast(`填空卡 ${r.count} 張，匯入時選 Cloze`)}});
+
+/* ---------- 📒 錯題本 ---------- */
+let erList=[];
+const erOf=()=>D.ev.filter(e=>e.k==='err'&&(e.lang||'en-US')===S.lang).sort((a,b)=>b.t-a.t);
+function typeCounts(E){const m={};E.forEach(e=>m[e.type||'其他']=(m[e.type||'其他']||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function renderErrs(){
+  erList=erOf();const tc=typeCounts(erList),max=tc.length?tc[0][1]:1;
+  $('#er-sum').textContent=`（${LN[S.lang]}，共 ${erList.length} 筆）`;
+  $('#er-bars').innerHTML=tc.length?tc.map(([t,n])=>`<div class="row" style="flex-wrap:nowrap;margin:4px 0"><span style="width:64px;font-size:13px">${esc(t)}</span><div class="pg" style="flex:1;margin:0"><i style="width:${Math.round(n/max*100)}%;background:var(--wa)"></i></div><span class="mu" style="width:24px;text-align:right">${n}</span></div>`).join(''):'<p class="mu">還沒有錯誤紀錄。到「對話」練習後，AI 抓到的錯誤會自動出現在這裡。</p>';
+  $('#er-list').innerHTML=erList.slice(0,60).map((e,i)=>`<div class="item"><div><span class="badge">${esc(e.type)}</span> <span class="mu" style="text-decoration:line-through">${esc(e.original)}</span><div>✅ ${esc(e.better)}</div><div class="mu">${esc(e.note)}・${new Date(e.t).toLocaleDateString()}</div></div><button data-ecard="${i}">＋卡</button></div>`).join('')||'<p class="mu">尚無錯題</p>'}
+$('#er-list').addEventListener('click',e=>{const i=e.target.dataset.ecard;if(i===undefined)return;const x=erList[+i];if(x&&addCard(x.better,`${x.note||''}（原：${x.original}）`,'',{}))e.target.disabled=true});
+const errBrief=()=>JSON.stringify(erList.slice(0,40).map(e=>({type:e.type,original:e.original,better:e.better,note:e.note})));
+$('#er-report').onclick=async()=>{
+  erList=erOf();if(erList.length<3)return toast('錯題太少（至少 3 筆），先去對話練習吧');
+  const box=$('#er-ai');box.innerHTML='<div class="box mu">⏳ 分析中…</div>';
+  const r=await gem([{text:`你是語言教練。以下是學習者（目標語言 ${S.lang}）最近的錯誤紀錄 JSON：${errBrief()}\n請用繁體中文產出弱點報告（300 字內）：1. 最需要改善的 3 個弱點與原因 2. 每個弱點一條記憶口訣或規則 3. 本週練習建議。用 **粗體** 標示重點。`}]);
+  box.innerHTML=r?`<div class="box" style="line-height:1.8">${md(r)}</div>`:'<div class="box mu">取得失敗，請再試一次</div>'};
+$('#er-quiz').onclick=async()=>{
+  erList=erOf();if(erList.length<3)return toast('錯題太少（至少 3 筆），先去對話練習吧');
+  const box=$('#er-ai');box.innerHTML='<div class="box mu">⏳ 出題中…</div>';
+  const r=await gem([{text:`你是語言教練。目標語言 ${S.lang}。依據學習者的錯誤紀錄 JSON：${errBrief()}\n針對他最常犯的錯誤類型出 6 題填空題（每題一句外文，把考點換成 ____，不要與原錯句完全相同）。只回 JSON：{"questions":[{"q":"含 ____ 的外文句子","answer":"標準答案","hint":"繁中提示","why":"繁中解釋為何這樣用"}]}`}],{json:true});
+  const d=pj(r);if(!d||!Array.isArray(d.questions)||!d.questions.length){box.innerHTML='<div class="box mu">出題失敗，請再試一次</div>';return}
+  const qs=d.questions;
+  box.innerHTML=`<div class="box"><b>📝 弱點練習</b>${qs.map((q,i)=>`<div class="qrow"><div>${i+1}. ${esc(q.q)}</div><div class="mu">提示：${esc(q.hint)}</div><input data-qa="${i}" placeholder="你的答案"><div data-qr="${i}"></div></div>`).join('')}<button class="pr" id="qs-go" style="width:100%;margin-top:10px">交卷</button><div id="qs-sc" style="margin-top:8px"></div></div>`;
+  $('#qs-go').onclick=()=>{let ok=0;const nz=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}\s']/gu,'').replace(/\s+/g,' ').trim();
+    qs.forEach((q,i)=>{const v=$(`[data-qa="${i}"]`).value,good=nz(v)===nz(q.answer);if(good)ok++;
+      $(`[data-qr="${i}"]`).innerHTML=`<div class="${good?'okw':'badw'}">${good?'✅ 正確':'❌ 答案：'+esc(q.answer)}</div><div class="mu">${esc(q.why)}</div>`});
+    $('#qs-sc').textContent=`得分：${ok} / ${qs.length}`;D.ev.push({t:Date.now(),k:'quiz',lang:S.lang,score:Math.round(ok/qs.length*100)});touch(1)}};
+
+/* ---------- 📊 儀表板 ---------- */
+function renderDash(){
+  const am=actMap(D.ev,D.revs),now=Date.now(),today=ymd();
+  const rev30=D.revs.filter(r=>r.t>now-30*864e5);
+  const ret=rev30.length?Math.round(rev30.filter(r=>r.q>=3).length/rev30.length*100)+'%':'—';
+  const byDay={};D.revs.forEach(r=>{const d=ymd(new Date(r.t));byDay[d]=(byDay[d]||0)+1});
+  const todayRev=byDay[today]||0;
+  const sh7=D.ev.filter(e=>e.k==='shadow'&&e.t>now-7*864e5);
+  const shAvg=sh7.length?Math.round(sh7.reduce((a,e)=>a+e.score,0)/sh7.length)+'%':'—';
+  const goal=S.goal||20,pct=Math.min(100,Math.round(todayRev/goal*100));
+  const st=new Date();st.setDate(st.getDate()-83);st.setDate(st.getDate()-st.getDay());
+  let cells='';for(let d=new Date(st),k=0;k<91;k++,d.setDate(d.getDate()+1)){const s=ymd(d);if(s>today){cells+='<i style="visibility:hidden"></i>';continue}const n=am[s]||0;cells+=`<i class="${n===0?'':n<3?'l1':n<7?'l2':n<15?'l3':'l4'}" title="${s}：${n}"></i>`}
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return{s:ymd(d),n:byDay[ymd(d)]||0,l:d.getDate()}});
+  const mx=Math.max(1,...days.map(x=>x.n));
+  const langs=Object.keys(LN).map(l=>{const cs=cards.filter(c=>(c.lang||'en-US')===l),lr=cs.filter(c=>c.reps>=1).length,mt=cs.filter(c=>c.interval>=21).length,du=cs.filter(c=>c.due<=now).length;
+    return `<div style="padding:8px 0"><div class="row" style="justify-content:space-between"><b>${LN[l]}</b><span class="mu">${cs.length} 張｜已學 ${lr}｜熟練 ${mt}｜待複習 ${du}</span></div><div class="pg"><i style="width:${cs.length?Math.round(lr/cs.length*100):0}%"></i></div></div>`}).join('');
+  const weak=typeCounts(erOf()).slice(0,3).map(([t,n])=>`${esc(t)}×${n}`).join('、');
+  const sims=D.ev.filter(e=>e.k==='simdone'&&(e.lang||'en-US')===S.lang);
+  $('#dash').innerHTML=`<div class="grid2">
+    <div class="tile">🔥 連續天數<b>${streakOf(am)}</b></div>
+    <div class="tile" data-goal="1" style="cursor:pointer">📅 今日複習<b>${todayRev}/${goal}</b><div class="pg"><i style="width:${pct}%"></i></div><span class="mu">點此改目標</span></div>
+    <div class="tile">🎯 30 日保留率<b>${ret}</b></div>
+    <div class="tile">🎤 7 日跟讀均分<b>${shAvg}</b></div>
+    <div class="tile">🗂 卡片總數<b>${cards.length}</b></div>
+    <div class="tile">🎭 完成情境<b>${sims.length}</b>${sims.length?`<span class="mu">最近 ${sims[sims.length-1].score} 分</span>`:''}</div></div>
+  <div class="box" style="margin-top:10px"><b>🗓 近 13 週活躍度</b><div class="heat" style="margin-top:8px">${cells}</div></div>
+  <div class="box" style="margin-top:10px"><b>📈 近 14 天複習量</b><div class="bars" style="margin-top:8px">${days.map(x=>`<div style="height:${Math.round(x.n/mx*100)}%" title="${x.s}：${x.n}"></div>`).join('')}</div><div class="row" style="gap:4px;flex-wrap:nowrap;margin-top:2px">${days.map(x=>`<span class="mu" style="flex:1;text-align:center;font-size:10px">${x.l}</span>`).join('')}</div></div>
+  <div class="box" style="margin-top:10px"><b>🌏 各語言進度</b>${langs}</div>
+  ${weak?`<div class="box" style="margin-top:10px"><b>⚠️ ${LN[S.lang]} 最常錯</b><div style="margin-top:6px">${weak}</div><button id="to-err" style="margin-top:8px">前往錯題本</button></div>`:''}`}
+$('#dash').addEventListener('click',e=>{
+  if(e.target.closest('[data-goal]')){const v=parseInt(prompt('每日複習目標（張）',S.goal||20),10);if(v>0){S.goal=v;sv();renderDash()}}
+  if(e.target.id==='to-err')goTab('errors')});
+
+/* ---------- 單字庫 ---------- */
+function renderDeck(){counts();$('#deck').innerHTML=cards.map(c=>`<div class="item"><div><b>${esc(c.word)}</b> <span class="mu">${esc((c.lang||'en-US').slice(0,2).toUpperCase())}</span><div class="mu">${esc((c.meaning||'').slice(0,70))}</div><div class="mu">下次：${new Date(c.due).toLocaleDateString()}・複習 ${c.reps} 次</div></div>
+  <div class="row" style="flex-wrap:nowrap"><button data-say="${esc(c.word)}" data-l="${esc(c.lang||'en-US')}">🔊</button><button data-del="${c.id}" style="color:var(--da)">✕</button></div></div>`).join('')||'<p class="mu">尚無卡片</p>'}
+$('#deck').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say,t.dataset.l);if(t.dataset.del){cards=cards.filter(c=>String(c.id)!==t.dataset.del);sv();renderDeck()}});
+
+/* ---------- 設定 ---------- */
 $('#btn-set').onclick=async()=>{$('#key').value=S.key;$('#vault').value=S.vault;$('#model').value=S.model;$('#mode').value=S.mode;
   const d=await idb('get').catch(()=>null);$('#fsinfo').textContent=d?'已連結資料夾：'+d.name:'';$('#m-set').classList.add('on')};
 $('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.model=$('#model').value.trim()||'auto';S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
-$('#lang').onchange=e=>{S.lang=e.target.value;sv();showArticle(S.article)};
+$('#test').onclick=async()=>{const k=$('#key').value.trim();if(!k&&!S.key)return toast('請先填 API Key');if(k)S.key=k;toast('偵測中…');
+  try{const m=await listModels(true);toast(m.length?'可用：'+m.slice(0,3).join('、'):'沒有可用的 Flash 模型')}catch(e){toast('失敗：'+e.message.slice(0,60))}};
+$('#lang').onchange=e=>{S.lang=e.target.value;sv();fillLevels();showArticle(S.article);renderShadow()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode==='fs')flushFS()});
+window.addEventListener('error',e=>toast('程式錯誤：'+e.message));
+window.addEventListener('unhandledrejection',e=>toast('錯誤：'+((e.reason&&e.reason.message)||e.reason)));
 
-$('#lang').value=S.lang;showArticle(S.article);counts();
+$('#lang').value=S.lang;fillLevels();showArticle(S.article);resetChat();setMode('coach');counts();
 if(!window.showDirectoryPicker&&S.mode==='fs'){S.mode='uri'}
 </script>
 </body>
