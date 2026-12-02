@@ -138,6 +138,8 @@ nav button.on{color:var(--pr);font-weight:700}
   <h3>⚙️ 設定</h3>
   <label class="mu">Gemini API Key（只存在本機瀏覽器）</label>
   <input id="key" type="password" placeholder="AIzaSy…">
+  <label class="mu">Gemini 模型（預設 gemini-flash-latest，自動指向最新 Flash）</label>
+  <input id="model" placeholder="gemini-flash-latest">
   <label class="mu">Obsidian Vault 名稱（iPhone / URI 同步用）</label>
   <input id="vault" placeholder="MyVault">
   <label class="mu">Obsidian 同步方式</label>
@@ -156,7 +158,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=()=>{try{localStorage.setItem('lv_cards',JSON.stringify(cards));localStorage.setItem('lv_set',JSON.stringify(S));localStorage.setItem('lv_pend',JSON.stringify(pend))}catch(e){}counts()};
-let S=Object.assign({key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
+let S=Object.assign({model:'gemini-flash-latest',key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
 let cards=ld('lv_cards',[]), pend=ld('lv_pend',[]);
 let cur={word:'',ctx:'',res:null}, cardNow=null, chatHist=[], clips={};
 
@@ -179,7 +181,7 @@ $('#btn-speak').onclick=()=>speak(cur.word);
 async function gem(parts,{json=false,tools}={}){
   if(!S.key){toast('請先到 ⚙️ 設定填入 Gemini API Key');return null}
   try{const body={contents:[{parts}]};if(json)body.generationConfig={responseMimeType:'application/json'};if(tools)body.tools=tools;
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.model||'gemini-flash-latest')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
     const d=await r.json();if(d.error)throw new Error(d.error.message);
     return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||''}
   catch(e){toast('AI 錯誤：'+e.message.slice(0,60));return null}}
@@ -291,9 +293,9 @@ function renderDeck(){counts();$('#deck').innerHTML=cards.map(c=>`<div class="it
 $('#deck').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say);if(t.dataset.del){cards=cards.filter(c=>String(c.id)!==t.dataset.del);sv();renderDeck()}});
 
 /* 設定 */
-$('#btn-set').onclick=async()=>{$('#key').value=S.key;$('#vault').value=S.vault;$('#mode').value=S.mode;
+$('#btn-set').onclick=async()=>{$('#key').value=S.key;$('#vault').value=S.vault;$('#model').value=S.model;$('#mode').value=S.mode;
   const d=await idb('get').catch(()=>null);$('#fsinfo').textContent=d?'已連結資料夾：'+d.name:'';$('#m-set').classList.add('on')};
-$('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
+$('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.model=$('#model').value.trim()||'gemini-flash-latest';S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
 $('#lang').onchange=e=>{S.lang=e.target.value;sv();showArticle(S.article)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode==='fs')flushFS()});
 
