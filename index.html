@@ -173,18 +173,30 @@ $$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).classList.add('
 $$('[data-close]').forEach(b=>b.onclick=()=>$$('.modal').forEach(m=>m.classList.remove('on')));
 
 /* TTS（iOS 需在點擊中觸發） */
-function speak(t){if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.lang;
-  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(S.lang.slice(0,2)));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}
+function speak(t){if(!t)return;const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
+  if(ss.speaking||ss.pending)ss.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang=S.lang;u.rate=.95;u.volume=1;
+  const v=ss.getVoices().find(v=>v.lang.replace('_','-').startsWith(S.lang.slice(0,2)));if(v)u.voice=v;
+  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('語音失敗：'+e.error+'（檢查靜音開關/音量）')};
+  ss.speak(u);if(ss.paused)ss.resume()}
+if(window.speechSynthesis)speechSynthesis.getVoices();
 $('#btn-speak').onclick=()=>speak(cur.word);
 
 /* Gemini */
 async function gem(parts,{json=false,tools}={}){
   if(!S.key){toast('請先到 ⚙️ 設定填入 Gemini API Key');return null}
-  try{const body={contents:[{parts}]};if(json)body.generationConfig={responseMimeType:'application/json'};if(tools)body.tools=tools;
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.model||'gemini-flash-latest')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
-    const d=await r.json();if(d.error)throw new Error(d.error.message);
-    return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||''}
-  catch(e){toast('AI 錯誤：'+e.message.slice(0,60));return null}}
+  const body={contents:[{parts}]};if(json)body.generationConfig={responseMimeType:'application/json'};if(tools)body.tools=tools;
+  const models=[...new Set([S.model||'gemini-flash-latest','gemini-flash-lite-latest','gemini-flash-latest'])];
+  let last='';
+  for(let i=0;i<models.length;i++){
+    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(models[i])+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(d.error){last=d.error.message;const busy=[429,500,503].includes(r.status)||/high demand|overloaded|unavailable/i.test(last);
+        if(busy&&i<models.length-1){toast('伺服器忙碌，自動重試中…');await new Promise(s=>setTimeout(s,1500*(i+1)));continue}
+        throw new Error(last)}
+      return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||''}
+    catch(e){last=e.message;if(i>=models.length-1)break}}
+  toast('AI 暫時忙碌，請稍後再點一次（'+last.slice(0,40)+'）');return null}
 
 /* 閱讀：每個單字可點（日文用選取） */
 function showArticle(t){S.article=t;sv();const el=$('#reader');
