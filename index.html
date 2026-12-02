@@ -45,7 +45,7 @@ nav button.on{color:var(--pr);font-weight:700}
 .modal.on{display:flex}
 .mb{background:var(--p);border:1px solid var(--bd);border-radius:12px;width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 #yt{display:none;aspect-ratio:16/9;width:100%;border:0;border-radius:10px}
-#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:99;text-align:center;max-width:90%}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:13px;display:none;z-index:99}
 </style>
 </head>
 <body>
@@ -138,8 +138,8 @@ nav button.on{color:var(--pr);font-weight:700}
   <h3>⚙️ 設定</h3>
   <label class="mu">Gemini API Key（只存在本機瀏覽器）</label>
   <input id="key" type="password" placeholder="AIzaSy…">
-  <label class="mu">Gemini 模型（預設 gemini-2.5-flash，忙碌時自動切換備援）</label>
-  <input id="model" placeholder="gemini-2.5-flash">
+  <label class="mu">Gemini 模型（auto = 用你的 Key 自動偵測最新可用的 Flash）</label>
+  <input id="model" placeholder="auto">
   <label class="mu">Obsidian Vault 名稱（iPhone / URI 同步用）</label>
   <input id="vault" placeholder="MyVault">
   <label class="mu">Obsidian 同步方式</label>
@@ -150,6 +150,7 @@ nav button.on{color:var(--pr);font-weight:700}
   </select>
   <button id="pick">📂 選擇 Vault 資料夾（電腦）</button>
   <p class="mu" id="fsinfo"></p>
+  <button id="test">🔍 測試連線 / 重新偵測可用模型</button>
   <div class="row"><button data-close>取消</button><button class="pr" id="save-set">儲存</button></div>
 </div></div>
 
@@ -158,11 +159,12 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=()=>{try{localStorage.setItem('lv_cards',JSON.stringify(cards));localStorage.setItem('lv_set',JSON.stringify(S));localStorage.setItem('lv_pend',JSON.stringify(pend))}catch(e){}counts()};
-let S=Object.assign({model:'gemini-2.5-flash',key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
+let S=Object.assign({model:'auto',key:'',vault:'',lang:'en-US',mode:'uri',article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
+if(['gemini-2.5-flash','gemini-flash-latest'].includes(S.model))S.model='auto';
 let cards=ld('lv_cards',[]), pend=ld('lv_pend',[]);
 let cur={word:'',ctx:'',res:null}, cardNow=null, chatHist=[], clips={};
 
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function counts(){const n=cards.filter(c=>c.due<=Date.now()).length;$('#due').textContent=n;$('#tot').textContent=cards.length;
   const b=$('#sync');b.style.display=pend.length?'':'none';b.textContent='🟣 '+pend.length}
 
@@ -172,57 +174,46 @@ $$('[data-tab]').forEach(b=>b.onclick=()=>{$$('.view').forEach(v=>v.classList.re
 $$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).classList.add('on'));
 $$('[data-close]').forEach(b=>b.onclick=()=>$$('.modal').forEach(m=>m.classList.remove('on')));
 
-/* TTS（iOS Safari 同步觸發穩定版） */
-function speak(t){
-  if(!t)return;
-  const ss=window.speechSynthesis;
-  if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
+/* TTS（iOS 需在點擊中觸發） */
+function speak(t){if(!t)return;const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
   if(ss.speaking||ss.pending)ss.cancel();
-  const u=new SpeechSynthesisUtterance(t);
-  u.lang=S.lang;
-  u.rate=0.95;
-  u.volume=1;
-  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('語音失敗：'+e.error+'（請檢查靜音開關）')};
-  ss.speak(u);
-  if(ss.paused)ss.resume();
-}
+  const u=new SpeechSynthesisUtterance(t);u.lang=S.lang;u.rate=.95;u.volume=1;
+  const v=ss.getVoices().find(v=>v.lang.replace('_','-').startsWith(S.lang.slice(0,2)));if(v)u.voice=v;
+  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('語音失敗：'+e.error+'（檢查靜音開關/音量）')};
+  ss.speak(u);if(ss.paused)ss.resume()}
+if(window.speechSynthesis)speechSynthesis.getVoices();
 $('#btn-speak').onclick=()=>speak(cur.word);
 
-/* Gemini（自動切換備援模型） */
+/* Gemini */
+async function listModels(force){
+  if(!force&&S.models?.length&&Date.now()-(S.modelsAt||0)<864e5)return S.models;
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':S.key}});
+  const d=await r.json();if(d.error)throw new Error(d.error.message);
+  const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+  const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+    .filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n));
+  ms.sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||ver(b)-ver(a));
+  S.models=ms;S.modelsAt=Date.now();sv();return ms}
 async function gem(parts,{json=false,tools}={}){
   if(!S.key){toast('請先到 ⚙️ 設定填入 Gemini API Key');return null}
   const body={contents:[{parts}]};
   if(json)body.generationConfig={responseMimeType:'application/json'};
   if(tools)body.tools=tools;
-  const models=[...new Set([S.model||'gemini-2.5-flash','gemini-2.5-flash','gemini-flash-latest','gemini-2.5-flash-lite'])];
+  let chain=[];try{chain=await listModels()}catch(e){if(/API key|permission|invalid/i.test(e.message)){toast('API Key 無效：'+e.message.slice(0,40));return null}}
+  if(S.model&&S.model!=='auto')chain.unshift(S.model);
+  chain=[...new Set([...chain.slice(0,4),'gemini-flash-latest'])];
   let last='';
-  for(let i=0;i<models.length;i++){
+  for(let i=0;i<chain.length;i++){
     try{
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(models[i])+':generateContent',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','x-goog-api-key':S.key},
-        body:JSON.stringify(body)
-      });
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(chain[i])+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
       const d=await r.json();
-      if(d.error){
-        last=d.error.message||'API 錯誤';
+      if(d.error){last=d.error.message||'API 錯誤';
         const retry=[404,429,500,503].includes(r.status)||/high demand|overloaded|unavailable|not found|no longer|deprecated/i.test(last);
-        if(retry&&i<models.length-1){
-          toast(`切換備援模型重試中（${i+1}/${models.length-1}）…`);
-          await new Promise(s=>setTimeout(s,1000));
-          continue;
-        }
-        throw new Error(last);
-      }
+        if(retry&&i<chain.length-1){toast(`切換模型重試（${i+1}/${chain.length-1}）…`);await new Promise(s=>setTimeout(s,800));continue}
+        throw new Error(last)}
       return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
-    }catch(e){
-      last=e.message;
-      if(i>=models.length-1)break;
-    }
-  }
-  toast('AI 錯誤：'+last.slice(0,50));
-  return null;
-}
+    }catch(e){last=e.message;if(i>=chain.length-1)break}}
+  S.modelsAt=0;toast('AI 錯誤：'+last.slice(0,60));return null}
 
 /* 閱讀：每個單字可點（日文用選取） */
 function showArticle(t){S.article=t;sv();const el=$('#reader');
@@ -253,57 +244,39 @@ const mdLine=c=>`${c.word}::${c.meaning.replace(/\n/g,' ')}${c.example?'（例�
 function enqueue(c){if(S.mode==='off')return;pend.push(mdLine(c));sv();
   if(S.mode==='fs')flushFS();else if(S.mode==='uri'&&pend.length>=5)flushURI()}
 
+// IndexedDB 保存資料夾 handle
 const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open('lv',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');
   o.onsuccess=()=>{const t=o.result.transaction('h',m==='get'?'readonly':'readwrite'),s=t.objectStore('h'),q=m==='get'?s.get('dir'):s.put(v,'dir');q.onsuccess=()=>res(q.result);q.onerror=rej};o.onerror=rej});
 async function flushFS(){if(!pend.length)return;
   try{const dir=await idb('get');if(!dir)return;
-    if((await dir.queryPermission({mode:'readwrite'}))!=='granted'){return}
+    if((await dir.queryPermission({mode:'readwrite'}))!=='granted'){return}   // 下次點擊時再請求
     const sub=await dir.getDirectoryHandle('LinguaVault',{create:true}),fh=await sub.getFileHandle('Cards.md',{create:true});
     const old=await (await fh.getFile()).text(),head=old?'':'#flashcards\n\n';
     const w=await fh.createWritable();await w.write(old+head+pend.join('\n')+'\n');await w.close();
     toast(`✅ 已自動寫入 Obsidian（${pend.length} 筆）`);pend=[];sv()}catch(e){}}
 document.addEventListener('click',async()=>{if(S.mode==='fs'&&pend.length){try{const d=await idb('get');if(d&&(await d.queryPermission({mode:'readwrite'}))==='prompt')await d.requestPermission({mode:'readwrite'});flushFS()}catch(e){}}},{capture:true});
 function flushURI(){if(!pend.length)return;if(!S.vault)return toast('請先在設定填 Vault 名稱');
-  const txt=pend.map(l=>l+'\n').join('');
+  const today=new Date().toISOString().slice(0,10),txt=pend.map(l=>l+'\n').join('');
   pend=[];sv();location.href=`obsidian://new?vault=${encodeURIComponent(S.vault)}&file=${encodeURIComponent('LinguaVault/Cards')}&append=true&content=${encodeURIComponent(txt)}`}
 $('#sync').onclick=()=>S.mode==='fs'?flushFS():flushURI();
 $('#btn-all').onclick=()=>{pend=cards.map(mdLine);sv();S.mode==='fs'?flushFS():(navigator.clipboard?.writeText(pend.join('\n')),toast('已複製全部 Markdown'))};
 $('#pick').onclick=async()=>{if(!window.showDirectoryPicker)return toast('此瀏覽器不支援（iPhone 請用 URI 模式）');
   try{const d=await window.showDirectoryPicker({mode:'readwrite'});await idb('put',d);$('#fsinfo').textContent='已連結：'+d.name;S.mode='fs';$('#mode').value='fs'}catch(e){}};
 
-/* 匯入（YouTube 逐字稿雙重備援） */
+/* 匯入 */
 $('#go-paste').onclick=()=>{const t=$('#paste').value.trim();if(!t)return;$('#yt').style.display='none';showArticle(t);$('#m-src').classList.remove('on')};
 $('#go-url').onclick=async()=>{
-  const u=$('#url').value.trim();if(!u)return;
-  toast('⏳ AI 處理中，影片可能需 30～60 秒…');
-  const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
-  let t='';
-  if(m){
-    const ytUrl='https://www.youtube.com/watch?v='+m[1];
-    $('#yt').src='https://www.youtube-nocookie.com/embed/'+m[1];
-    $('#yt').style.display='block';
-    t=await gem([
-      {fileData:{mimeType:'video/mp4',fileUri:ytUrl}},
-      {text:`請完整聽寫輸出這支影片的逐字稿（使用 ${S.lang} 原語言，不要翻譯，依自然段落換行，不要加任何前言或結語）。`}
-    ]);
-    if(!t||t.trim().length<20){
-      toast('⚠️ 無法直接讀取音軌，改從公開資訊擷取…');
-      t=await gem([
-        {text:`請找出這支 YouTube 影片（${ytUrl}）的完整逐字稿或詳細原語言內容紀錄（使用 ${S.lang}，不要翻譯）。`}
-      ],{tools:[{googleSearch:{}}]});
-    }
-  }else{
-    $('#yt').style.display='none';
-    t=await gem([{text:`請擷取並原文輸出此網頁的主要文章內容（不要翻譯與摘要）：${u}`}],{tools:[{url_context:{}}]});
-  }
-  if(t&&t.trim()){
-    showArticle(t.trim());
-    $('#m-src').classList.remove('on');
-    toast('✅ 已載入內容');
-  }else{
-    toast('❌ 無法取得逐字稿（影片可能設為私人、無字幕或過長）');
-  }
-};
+  const u=$('#url').value.trim();if(!u)return;toast('⏳ AI 處理中，影片可能需 30～60 秒…');
+  const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);let t='';
+  if(m){const yu='https://www.youtube.com/watch?v='+m[1];
+    $('#yt').src='https://www.youtube-nocookie.com/embed/'+m[1];$('#yt').style.display='block';
+    t=await gem([{fileData:{mimeType:'video/mp4',fileUri:yu}},{text:`請完整聽寫輸出這支影片的逐字稿（使用 ${S.lang} 原語言，不要翻譯，依自然段落換行，不要加任何前言或結語）。`}]);
+    if(!t||t.trim().length<20){toast('⚠️ 無法直接讀取音軌，改從公開資訊擷取…');
+      t=await gem([{text:`請找出這支 YouTube 影片（${yu}）的完整逐字稿或詳細原語言內容紀錄（使用 ${S.lang}，不要翻譯）。`}],{tools:[{googleSearch:{}}]})}
+  }else{$('#yt').style.display='none';
+    t=await gem([{text:`請擷取並原文輸出此網頁的主要文章內容（不要翻譯與摘要）：${u}`}],{tools:[{url_context:{}}]})}
+  if(t&&t.trim()){showArticle(t.trim());$('#m-src').classList.remove('on');toast('✅ 已載入內容')}
+  else toast('❌ 無法取得逐字稿（影片可能私人、無字幕或過長）')};
 $('#clip').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();clips={};
   txt.replace(/^\uFEFF/,'').split('==========').forEach(b=>{const l=b.trim().split(/\r?\n/);if(l.length<4)return;
     const meta=l[1]||'';if(/書籤|Bookmark/.test(meta)&&!/標註|Highlight/.test(meta))return;
@@ -355,9 +328,11 @@ function renderDeck(){counts();$('#deck').innerHTML=cards.map(c=>`<div class="it
 $('#deck').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say);if(t.dataset.del){cards=cards.filter(c=>String(c.id)!==t.dataset.del);sv();renderDeck()}});
 
 /* 設定 */
+$('#test').onclick=async()=>{if(!$('#key').value.trim()&&!S.key)return toast('請先填 API Key');S.key=$('#key').value.trim()||S.key;toast('偵測中…');try{const m=await listModels(true);toast(m.length?'可用：'+m.slice(0,3).join('、'):'沒有可用的 Flash 模型')}catch(e){toast('失敗：'+e.message.slice(0,60))}};
+window.addEventListener('error',e=>toast('程式錯誤：'+e.message));window.addEventListener('unhandledrejection',e=>toast('錯誤：'+(e.reason?.message||e.reason)));
 $('#btn-set').onclick=async()=>{$('#key').value=S.key;$('#vault').value=S.vault;$('#model').value=S.model;$('#mode').value=S.mode;
   const d=await idb('get').catch(()=>null);$('#fsinfo').textContent=d?'已連結資料夾：'+d.name:'';$('#m-set').classList.add('on')};
-$('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.model=$('#model').value.trim()||'gemini-2.5-flash';S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
+$('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.model=$('#model').value.trim()||'auto';S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
 $('#lang').onchange=e=>{S.lang=e.target.value;sv();showArticle(S.article)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode==='fs')flushFS()});
 
