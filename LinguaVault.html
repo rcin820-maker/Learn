@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LinguaVault">
+<meta name="theme-color" content="#f4f6fa">
+<title>LinguaVault｜AI 語言學習 × Anki × Obsidian</title>
+<style>
+:root{--bg:#f4f6fa;--p:#ffffff;--p2:#eef1f6;--bd:#e5e9f0;--tx:#1d2433;--mu:#6b7487;--pr:#3b82f6;--prt:#ffffff;--prs:rgba(59,130,246,.12);--ac:#8b5cf6;
+--ok:#16a34a;--wa:#d97706;--da:#dc2626;--okb:rgba(22,163,74,.12);--wab:rgba(217,119,6,.13);--dab:rgba(220,38,38,.10);
+--hl:rgba(250,204,21,.42);--cur:rgba(59,130,246,.09);--sh:0 1px 2px rgba(20,30,60,.05),0 8px 20px rgba(20,30,60,.04);--ov:rgba(15,20,35,.42);
+--toast:rgba(29,36,51,.93);--toastt:#fff;--bar:rgba(255,255,255,.86);color-scheme:light}
+:root[data-theme=dark]{--bg:#0d1016;--p:#161a22;--p2:#202631;--bd:#283040;--tx:#e9edf4;--mu:#98a2b4;--pr:#6aa8ff;--prt:#0a1220;--prs:rgba(106,168,255,.16);--ac:#a78bfa;
+--ok:#4ade80;--wa:#fbbf24;--da:#f87171;--okb:rgba(74,222,128,.14);--wab:rgba(251,191,36,.14);--dab:rgba(248,113,113,.14);
+--hl:rgba(250,204,21,.28);--cur:rgba(106,168,255,.13);--sh:none;--ov:rgba(0,0,0,.62);--toast:rgba(233,237,244,.95);--toastt:#0d1016;--bar:rgba(13,16,22,.82);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top);font-size:15px;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+header{background:var(--bar);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);padding:10px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+header h1{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.hr{display:flex;gap:8px;align-items:center}
+.ib{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--p);border:1px solid var(--bd);box-shadow:var(--sh)}
+.ib svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{background:var(--p2);color:var(--tx);border:0;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;touch-action:manipulation;font-family:inherit;transition:transform .08s,background .15s,opacity .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+button.pr{background:var(--pr);color:var(--prt);font-weight:600}
+button.ac{background:var(--ac);color:#fff;font-weight:600}
+button.chip{padding:6px 12px;border-radius:99px;font-size:13px;background:var(--prs);color:var(--pr)}
+input,textarea,select{background:var(--p2);color:var(--tx);border:1.5px solid transparent;border-radius:12px;padding:11px 12px;font-size:16px;outline:0;width:100%;font-family:inherit;transition:border-color .15s,background .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--pr);background:var(--p)}
+input[type=checkbox]{width:auto}input[type=file]{font-size:14px;padding:9px}input[type=range]{padding:0}
+::placeholder{color:var(--mu);opacity:.75}
+select{width:auto;-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a93a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+header select{border-radius:99px;padding:8px 30px 8px 14px;background-color:var(--p);border:1px solid var(--bd);font-size:14px;font-weight:600;box-shadow:var(--sh)}
+main{flex:1;overflow:hidden;position:relative}
+.view{display:none;height:100%;overflow-y:auto;padding:6px 16px 22px;-webkit-overflow-scrolling:touch;max-width:760px;margin:0 auto;width:100%}
+.view.on{display:flex;flex-direction:column;gap:12px}
+nav{display:flex;background:var(--bar);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;border-radius:12px;color:var(--mu);padding:6px 2px 4px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--pr)}nav button.on svg{stroke-width:2.2}
+#due{position:absolute;top:0;left:calc(50% + 7px);background:var(--da);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box{background:var(--p);border:1px solid var(--bd);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+details.box summary{font-weight:700;cursor:pointer;list-style:none}details.box summary::-webkit-details-marker{display:none}details.box summary::after{content:"＋";float:right;color:var(--mu)}details[open].box summary::after{content:"－"}
+.reader{font-size:18px;line-height:1.9;white-space:pre-wrap;flex:1;min-height:220px;overflow-y:auto;position:relative;padding:16px;-webkit-user-select:text;user-select:text}
+.ln{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:12px;border-left:3px solid transparent;transition:background .2s}
+.ln.cur{background:var(--cur);border-left-color:var(--pr)}
+.tx{flex:1;min-width:0}.sn{display:block}
+.ts{color:var(--pr);background:var(--prs);flex:0 0 auto;font-size:12px;font-weight:600;margin-top:6px;padding:1px 9px;border-radius:99px;cursor:pointer;line-height:1.7;-webkit-user-select:none;user-select:none}
+.w{border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.w:active,.w.hit{background:var(--hl)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;background:var(--prs);color:var(--pr)}
+.mu{color:var(--mu);font-size:13px}
+.msg{max-width:86%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.6}
+.msg.u{align-self:flex-end;background:var(--pr);color:var(--prt);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--p2);border-bottom-left-radius:6px}
+.fb{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);font-size:13px;color:var(--mu);line-height:1.65}
+.flash{min-height:280px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:26px 20px;border-radius:24px}
+.flash h2{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate button{padding:12px 4px;font-weight:700;line-height:1.35}.rate small{display:block;font-weight:500;opacity:.85;font-size:11px}
+.r1{background:var(--dab);color:var(--da)}.r2{background:var(--wab);color:var(--wa)}.r3{background:var(--prs);color:var(--pr)}.r4{background:var(--okb);color:var(--ok)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd);font-size:14.5px}.item:last-child{border-bottom:0}
+.modal{display:none;position:fixed;inset:0;background:var(--ov);z-index:50;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.mb{background:var(--p);width:100%;max-width:600px;max-height:88dvh;overflow-y:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.15);animation:up .25s ease}
+.mb::before{content:"";display:block;width:38px;height:5px;border-radius:99px;background:var(--bd);margin:0 auto 4px;flex:0 0 auto}
+.mb h3{font-size:19px;font-weight:800}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:700px){.modal{align-items:center}.mb{border-radius:24px}}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;font-weight:600;font-size:13px;border-radius:16px}
+.mgrid button i{font-style:normal;font-size:26px}.mgrid button.on{background:var(--prs);color:var(--pr)}
+#yt{display:none;aspect-ratio:16/9;width:100%;border:0;border-radius:16px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--toast);color:var(--toastt);padding:10px 16px;border-radius:99px;font-size:13.5px;font-weight:500;display:none;z-index:99;text-align:center;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.okw{color:var(--ok)}.badw{color:var(--da);text-decoration:underline wavy}
+.big{font-size:34px;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.tile{background:var(--p);border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:var(--sh);font-size:13px;color:var(--mu)}
+.tile b{font-size:26px;display:block;color:var(--tx);margin-top:2px}
+.pg{height:8px;background:var(--p2);border-radius:99px;overflow:hidden;margin-top:6px}.pg i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{border-radius:4px;background:var(--p2);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--pr) 28%,var(--p2))}.heat i.l2{background:color-mix(in srgb,var(--pr) 52%,var(--p2))}.heat i.l3{background:color-mix(in srgb,var(--pr) 78%,var(--p2))}.heat i.l4{background:var(--pr)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px}.bars div{flex:1;background:var(--pr);border-radius:5px 5px 0 0;min-height:2px}.bars.er div{background:var(--wa)}
+.qrow{padding:12px 0;border-bottom:1px solid var(--bd);font-size:14.5px;line-height:1.7}.qrow input{margin-top:6px}
+.hero{display:flex;gap:16px;align-items:center}
+.hero h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.ring{--v:0;width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--pr) calc(var(--v)*1%),var(--p2) 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring::before{content:"";position:absolute;inset:8px;background:var(--p);border-radius:50%}.ring b{position:relative;font-size:19px;font-weight:800}
+.task{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--p);border:1px solid var(--bd);box-shadow:var(--sh)}
+.task.done{opacity:.7}
+.task .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--prs);flex:0 0 auto}
+.task.done .ico{background:var(--okb);color:var(--ok);font-weight:800}
+.task .tb{flex:1;min-width:0}.task .tb b{font-size:15.5px}.task .tb .mu{display:block;line-height:1.5;margin-top:2px}
+.task .acts{display:flex;flex-direction:column;gap:6px}
+</style>
+<script id="theme-init">try{var _s=JSON.parse(localStorage.getItem('lv_set')||'{}'),_m=_s.theme||'light',_d=_m==='dark'||(_m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=_d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+</head>
+<body>
+<header>
+  <h1 id="hd-title">今日</h1>
+  <div class="hr">
+    <select id="lang"><option value="en-US">🇺🇸 EN</option><option value="de-DE">🇩🇪 DE</option><option value="ja-JP">🇯🇵 JA</option></select>
+    <button id="sync" class="ac chip" style="display:none">🟣 0</button>
+    <button class="ib" id="btn-theme" aria-label="切換夜間模式"></button>
+    <button class="ib" id="btn-set" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <!-- 閱讀 -->
+  <section id="v-today" class="view on"><div id="today"></div></section>
+  <section id="v-reader" class="view">
+    <div class="row">
+      <button class="pr" data-open="m-src">📥 匯入內容</button>
+      <button id="go-shadow">🎤 跟讀這篇</button>
+      <button id="go-factory">🏭 用這篇製卡</button>
+    </div>
+    <span class="mu">文章 / Kindle / YouTube / 網址。點單字查字；要查片語就點字後按「加前字／加後字」</span>
+    <div class="row" id="tx-bar" style="display:none"><span id="tx-status" class="mu" style="flex:1"></span><button id="tx-stop">⏹ 停止</button></div>
+    <div class="row" id="sp-bar" style="display:none"><span id="sp-now" class="mu" style="flex:1;line-height:1.6"></span><button data-poff="-1">偏快 −1s</button><button data-poff="1">偏慢 +1s</button></div>
+    <iframe id="yt" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div id="reader" class="box reader"></div>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><span class="badge">AI 語境解析</span><button id="btn-speak">🔊</button></div>
+      <h3 id="lw" style="color:var(--pr);margin:6px 0">點選任一單字開始</h3>
+      <div class="row" id="phr" style="display:none;gap:6px"><button data-ph="l">← 加前字</button><button data-ph="r">加後字 →</button><button data-ph="dl">去前字</button><button data-ph="dr">去後字</button></div>
+      <div id="lr" style="font-size:14px;line-height:1.7">解析會顯示在這裡。</div>
+      <div class="row" style="margin-top:8px"><button class="pr" id="btn-add" style="flex:1">＋ 加入記憶庫</button></div>
+    </div>
+  </section>
+
+  <section id="v-pod" class="view"><div id="pod"></div></section>
+
+  <!-- 跟讀 -->
+  <section id="v-shadow" class="view">
+    <div class="row" style="justify-content:space-between"><span class="badge">🎤 影子跟讀教練</span><span id="sh-info" class="mu"></span></div>
+    <div class="box" id="sh-sent" style="font-size:20px;line-height:1.8"></div>
+    <div class="row">
+      <button id="sh-prev">◀</button><button id="sh-play">🔊 示範</button><button id="sh-slow">🐢 慢速</button><button id="sh-next">▶</button>
+    </div>
+    <button id="sh-rec" class="pr" style="padding:16px;font-size:16px">🎤 按下開始跟讀</button>
+    <div class="box" id="sh-res" style="display:none"></div>
+    <p class="mu">句子來自「閱讀」頁目前載入的文章或影片逐字稿。念完後按 ⏹ 結束，系統會逐字標出漏掉或念錯的地方。</p>
+  </section>
+
+  <!-- 教練 / 模擬 -->
+  <section id="v-coach" class="view">
+    <div class="row"><button id="md-coach" class="pr">💬 教練</button><button id="md-sim">🎭 情境模擬</button></div>
+    <div class="row"><input id="scn" style="flex:1" value="日常咖啡廳點餐與閒聊"><button id="btn-clr">🗑️</button></div>
+    <div class="row" id="chips"></div>
+    <div class="row" id="simbar" style="display:none"><button id="sim-start" class="pr">▶ 開始情境</button><button id="sim-hint">💡 我卡住了</button><button id="sim-end" class="ac">🏁 結束看報告</button></div>
+    <div id="chat" class="box" style="flex:1;min-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row"><input id="ci" style="flex:1" placeholder="輸入或按 🎤 說話…"><button id="btn-mic">🎤</button><button class="pr" id="btn-send">發送</button></div>
+  </section>
+
+  <!-- Anki -->
+  <section id="v-anki" class="view">
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><label class="mu"><input type="checkbox" id="dict" style="width:auto"> 🎧 聽寫</label><label class="mu"><input type="checkbox" id="clz" style="width:auto"> ✂️ 填空</label></div>
+      <span id="prog" class="mu"></span>
+    </div>
+    <div id="card" class="box flash"></div>
+    <button id="btn-show" class="pr" style="padding:14px">顯示答案（空白鍵）</button>
+    <div id="rate" class="rate" style="display:none">
+      <button class="r1" data-q="1">重來</button><button class="r2" data-q="2">困難</button>
+      <button class="r3" data-q="3">良好<br><small id="lg"></small></button><button class="r4" data-q="4">簡單<br><small id="le"></small></button>
+    </div>
+  </section>
+
+  <!-- 卡片工廠 -->
+  <section id="v-factory" class="view">
+    <div class="box">
+      <b>🏭 Anki 卡片工廠</b>
+      <p class="mu" style="margin:4px 0 8px">貼上文章、影片逐字稿或 Kindle 標註，AI 會挑出你可能不會的字，並附上例句與填空題。</p>
+      <textarea id="fa-text" rows="5" placeholder="貼上外文內容…"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="fa-use">📖 用閱讀頁內容</button>
+        <select id="fa-level"></select>
+        <select id="fa-n"><option>10</option><option selected>20</option><option>30</option></select><span class="mu">個</span>
+      </div>
+      <button class="pr" id="fa-go" style="width:100%;margin-top:8px;padding:12px">✨ 產生卡片</button>
+    </div>
+    <div id="fa-out" class="box" style="display:none"></div>
+    <div class="row"><button id="fa-add" class="pr" style="display:none">＋ 加入選取的卡片</button></div>
+    <div class="row"><button data-exp="basic">⬇️ 匯出 Anki（基本卡）</button><button data-exp="cloze">⬇️ 匯出 Anki（填空卡）</button></div>
+  </section>
+
+  <!-- 錯題本 -->
+  <section id="v-errors" class="view">
+    <div class="box"><b>📒 錯題本</b> <span id="er-sum" class="mu"></span><div id="er-bars" style="margin-top:8px"></div></div>
+    <div class="row"><button class="pr" id="er-report">🧠 弱點報告</button><button class="pr" id="er-quiz">📝 針對弱點出題</button></div>
+    <div id="er-ai"></div>
+    <div class="box" id="er-list"></div>
+  </section>
+
+  <!-- 儀表板 -->
+  <section id="v-dash" class="view"><div id="dash"></div></section>
+
+  <!-- 單字庫 -->
+  <section id="v-deck" class="view">
+    <div class="row" style="justify-content:space-between"><b>卡片庫（<span id="tot">0</span>）</b>
+      <div class="row"><button data-open="m-imp">📥 匯入 .md</button><button id="btn-all">🟣 重新同步全部</button></div></div>
+    <div class="row"><button data-exp="basic">⬇️ 匯出 Anki（基本）</button><button data-exp="cloze">⬇️ 匯出 Anki（填空）</button></div>
+    <div class="box" id="deck"></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button class="on" data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>今日</button>
+  <button data-tab="reader"><svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5v-16M8 8h8"/></svg>閱讀</button>
+  <button data-tab="anki"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M7 3.5h10"/></svg>複習<span id="due">0</span></button>
+  <button data-tab="coach"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.9A8.5 8.5 0 1 1 21 11.5z"/></svg>對話</button>
+  <button id="nav-more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>更多</button>
+</nav>
+<div id="toast"></div>
+<div class="modal" id="m-more"><div class="mb"><h3>更多功能</h3><div class="mgrid">
+  <button data-tab="shadow"><i>🎤</i>影子跟讀</button><button data-tab="pod"><i>🎙</i>播客</button><button data-tab="factory"><i>🏭</i>製卡工廠</button>
+  <button data-tab="errors"><i>📒</i>錯題本</button><button data-tab="dash"><i>📊</i>數據</button><button data-tab="deck"><i>🗂️</i>單字庫</button>
+</div><button data-close>關閉</button></div></div>
+
+<!-- 匯入內容 -->
+<div class="modal" id="m-src"><div class="mb">
+  <h3>📥 匯入閱讀內容</h3>
+  <b style="font-size:14px">① 貼上文章 / 歌詞</b>
+  <textarea id="paste" rows="4" placeholder="貼上文字…"></textarea>
+  <button class="pr" id="go-paste">開始閱讀</button>
+  <b style="font-size:14px">② YouTube 影片＋轉錄稿同步（推薦）</b>
+  <input id="url" placeholder="YouTube 網址（或文章網址）">
+  <textarea id="tx-paste" rows="4" placeholder="貼上 YouTube 的「轉錄稿」（要含時間，例如 0:04 或 [00:04]）。閱讀時會跟著影片自動高亮，點時間可跳轉。"></textarea>
+  <button class="pr" id="go-sync">🎬 載入影片並同步轉錄稿</button>
+  <p class="mu">轉錄稿取得方式：在影片說明欄展開「Show transcript」，選取全部複製。YouTube App 內不一定能選取，電腦或 Safari 的 youtube.com 桌面版網站較穩。</p>
+  <button id="go-url">🤖 沒有轉錄稿？用 AI 分段聽寫（需 Gemini Key，限公開影片；長影片會花幾分鐘，第一段完成就能開始看）</button>
+  <div id="src-msg" class="mu" style="line-height:1.7"></div>
+  <b style="font-size:14px">③ Kindle 標註</b>
+  <input type="file" id="clip" accept=".txt,.html,text/plain">
+  <p class="mu">Kindle 電子書：USB 接電腦取 <code>documents/My Clippings.txt</code>；或 Kindle App → 筆記本 → 匯出，再選檔案。</p>
+  <div id="books"></div>
+  <button data-close>關閉</button>
+</div></div>
+
+<!-- 匯入 md -->
+<div class="modal" id="m-imp"><div class="mb">
+  <h3>📥 從 Obsidian 匯入</h3>
+  <p class="mu">格式：每行 <code>單字::解釋</code> 或 <code>單字 :: 解釋 :: 例句</code></p>
+  <input type="file" id="mdfile" accept=".md,.txt">
+  <textarea id="imp" rows="7"></textarea>
+  <div class="row"><button data-close>取消</button><button class="pr" id="go-imp">匯入</button></div>
+</div></div>
+
+<!-- 設定 -->
+<div class="modal" id="m-set"><div class="mb">
+  <h3>設定</h3>
+  <label class="mu">外觀</label>
+  <select id="theme-sel" style="width:100%"><option value="light">淺色</option><option value="dark">夜間</option><option value="auto">自動（跟隨手機）</option></select>
+  <label class="mu">我的程度（AI 會用適合你的詞彙與難度）</label>
+  <select id="lvl-sel" style="width:100%"><option>A1</option><option>A2</option><option>A2–B1</option><option>B1</option><option>B1–B2</option><option>B2</option><option>C1</option></select>
+  <label class="mu">Gemini API Key（只存在本機瀏覽器）</label>
+  <input id="key" type="password" placeholder="AIzaSy…">
+  <label class="mu">Gemini 模型（auto = 用你的 Key 自動偵測最新可用的 Flash）</label>
+  <input id="model" placeholder="auto">
+  <label class="mu">朗讀引擎</label>
+  <select id="tts-eng" style="width:100%"><option value="gemini">Gemini 自然語音（較像真人，需 API Key）</option><option value="system">系統語音（免費、較機械）</option></select>
+  <select id="tts-voice" style="width:100%"></select>
+  <label class="mu" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tts-words" style="width:auto"> 連單字也用 Gemini 語音（較耗額度）</label>
+  <div class="row"><button id="tts-test">▶ 試聽 Gemini 語音</button></div>
+  <p class="mu" id="tts-info" style="line-height:1.6"></p>
+  <label class="mu">系統語音（備援／單字用）</label>
+  <select id="voice" style="width:100%"></select>
+  <div class="row"><button id="voice-test">▶ 試聽</button><button id="voice-refresh">🔄 重新偵測</button><span class="mu">語速</span><input type="range" id="rate-in" min="0.6" max="1.1" step="0.05" style="flex:1;min-width:90px;padding:0"></div>
+  <p class="mu" id="voice-tip" style="line-height:1.6"></p>
+  <label class="mu">Obsidian Vault 名稱（iPhone / URI 同步用）</label>
+  <input id="vault" placeholder="MyVault">
+  <label class="mu">Obsidian 每日筆記同步方式</label>
+  <select id="mode" style="width:100%">
+    <option value="fs">電腦：選擇 Vault 資料夾，自動寫入（Chrome/Edge）</option>
+    <option value="uri">手機：累積約 6 次變動後，自動跳轉 Obsidian 寫入</option>
+    <option value="off">手動</option>
+  </select>
+  <button id="pick">📂 選擇 Vault 資料夾（電腦）</button>
+  <p class="mu" id="fsinfo"></p>
+  <button id="test">🔍 測試連線 / 重新偵測可用模型</button>
+  <div class="row"><button data-close>取消</button><button class="pr" id="save-set">儲存</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+
+/*PURE-START*/
+const ymd=(d=new Date())=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const one=s=>String(s??'').replace(/\s*\n\s*/g,' ').trim();
+const wl=w=>one(w).replace(/[\[\]|#^\\\/:*?"<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
+const normTok=w=>String(w).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}']/gu,'');
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const eqTok=(a,b)=>a===b||(a.length>=5&&b.length>=5&&lev(a,b)<=1);
+function alignHits(ref,hyp){
+  const n=ref.length,m=hyp.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=eqTok(ref[i-1],hyp[j-1])?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const hit=new Array(n).fill(false);let i=n,j=m;
+  while(i>0&&j>0){if(eqTok(ref[i-1],hyp[j-1])){hit[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  return hit}
+function scoreSentence(sentence,heard,lang){
+  const ja=lang.startsWith('ja');
+  const toks=ja?[...sentence]:sentence.split(/\s+/).filter(Boolean);
+  const items=toks.map(d=>({d,n:normTok(d),hit:null}));
+  const refI=items.filter(x=>x.n);
+  const hyp=(ja?[...heard]:heard.split(/\s+/)).map(normTok).filter(Boolean);
+  const hits=alignHits(refI.map(x=>x.n),hyp);
+  refI.forEach((x,i)=>x.hit=hits[i]);
+  const score=refI.length?Math.round(hits.filter(Boolean).length/refI.length*100):0;
+  return {score,items,missed:refI.filter(x=>!x.hit).map(x=>x.d.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''))}}
+function splitSentences(t,lang){
+  const re=lang.startsWith('ja')?/[^。！？!?\n]+[。！？!?]*/g:/[^.!?\n]+(?:[.!?]+["'”’)\]]*|$)/g;
+  return (String(t).match(re)||[]).map(s=>s.trim()).filter(s=>s.replace(/[^\p{L}]/gu,'').length>=3)}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function findIn(s,w,lang){
+  if(!s||!w)return null;
+  if(lang&&lang.startsWith('ja')){const i=s.indexOf(w);return i<0?null:{start:i,text:w}}
+  const m=new RegExp('(^|[^\\p{L}\\p{N}])('+reEsc(w)+')(?![\\p{L}\\p{N}])','iu').exec(s);
+  return m?{start:m.index+m[1].length,text:m[2]}:null}
+function mkCloze(s,w,lang){const f=findIn(s,w,lang);return f?s.slice(0,f.start)+'____'+s.slice(f.start+f.text.length):null}
+function mkAnkiCloze(s,w,lang,hint){const f=findIn(s,w,lang);if(!f)return null;const h=String(hint||'').replace(/[:{}]/g,'').slice(0,20);
+  return s.slice(0,f.start)+'{{c1::'+f.text+(h?'::'+h:'')+'}}'+s.slice(f.start+f.text.length)}
+const ah=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
+const tagOf=c=>'LinguaVault lang_'+(c.lang||'en-US');
+function ankiBasic(cards){
+  const rows=cards.map(c=>[ah(c.word),ah(c.meaning)+(c.example?'<br><i>'+ah(c.example)+'</i>':'')+(c.exampleZh?'<br>'+ah(c.exampleZh):''),tagOf(c)].join('\t'));
+  return '#separator:tab\n#html:true\n#notetype:Basic\n#deck:LinguaVault\n#tags column:3\n'+rows.join('\n')+'\n'}
+function ankiCloze(cards){
+  const rows=[];
+  for(const c of cards){const t=mkAnkiCloze(c.example,c.word,c.lang,c.meaning);if(t)rows.push([ah(t),'<b>'+ah(c.word)+'</b>：'+ah(c.meaning)+(c.exampleZh?'<br>'+ah(c.exampleZh):''),tagOf(c)].join('\t'))}
+  return {count:rows.length,text:'#separator:tab\n#html:true\n#notetype:Cloze\n#deck:LinguaVault\n#tags column:3\n'+rows.join('\n')+'\n'}}
+function dailyMd(date,ev,revs,cards){
+  const day=t=>ymd(new Date(t))===date;
+  const E=ev.filter(e=>day(e.t)),R=revs.filter(r=>day(r.t));
+  const adds=E.filter(e=>e.k==='add'),errs=E.filter(e=>e.k==='err'),sh=E.filter(e=>e.k==='shadow'),chat=E.filter(e=>e.k==='chat'||e.k==='sim');
+  const ok=R.filter(r=>r.q>=3).length,ret=R.length?Math.round(ok/R.length*100):null;
+  const avg=sh.length?Math.round(sh.reduce((a,e)=>a+e.score,0)/sh.length):null;
+  const fl=l=>({'en-US':'EN','de-DE':'DE','ja-JP':'JA'}[l]||l||'');
+  let m=`---\ntags: [linguavault, daily]\ndate: ${date}\nreviews: ${R.length}\n${ret===null?'':'retention: '+ret+'\n'}---\n\n# 🗓 學習日誌 ${date}\n\n## 📊 今日數據\n- 複習 ${R.length} 張${ret===null?'':`（答對率 ${ret}%）`}\n- 新增 ${adds.length} 個單字\n- 跟讀 ${sh.length} 句${avg===null?'':`（平均 ${avg} 分）`}\n- 對話 ${chat.length} 句\n- 錯誤 ${errs.length} 個\n`;
+  if(adds.length)m+=`\n## 🆕 新單字\n`+adds.map(e=>`- [[${wl(e.word)}]] (${fl(e.lang)})：${one(e.meaning)}${e.example?`\n  - ${one(e.example)}`:''}`).join('\n')+'\n';
+  if(errs.length)m+=`\n## ❌ 今天的錯誤\n`+errs.map(e=>`- **${e.type||'其他'}**：${one(e.original)} → ${one(e.better)}${e.note?`（${one(e.note)}）`:''}`).join('\n')+'\n';
+  if(sh.length)m+=`\n## 🎤 跟讀\n`+sh.map(e=>`- ${e.score}%｜${one(e.ref)}`).join('\n')+'\n';
+  if(adds.length)m+=`\n## 🧠 閃卡（Spaced Repetition 外掛格式）\n`+adds.map(e=>`${one(e.word)}::${one(e.meaning)}`).join('\n')+'\n';
+  return m}
+const wordMd=(e,date)=>`---\ntags: [vocab, lang/${(e.lang||'en-US').slice(0,2)}]\nadded: ${date}\n---\n# ${wl(e.word)}\n\n${one(e.meaning)}\n${e.example?`\n> ${one(e.example)}\n`:''}\n學習日誌：[[LinguaVault/Daily/${date}|${date}]]\n`;
+function actMap(ev,revs){const m={};for(const e of ev){const d=ymd(new Date(e.t));m[d]=(m[d]||0)+1}for(const r of revs){const d=ymd(new Date(r.t));m[d]=(m[d]||0)+1}return m}
+function streakOf(m,today=new Date()){const d=new Date(today);let n=0;if(!m[ymd(d)])d.setDate(d.getDate()-1);while(m[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function pj(r){try{return JSON.parse(r)}catch(e){const m=String(r).match(/[\[{][\s\S]*[\]}]/);if(m){try{return JSON.parse(m[0])}catch(e2){}}return null}}
+const TS='(?:\\d{1,2}:)?\\d{1,2}:\\d{2}(?:[.,]\\d+)?';
+const parseTS=s=>{const p=String(s).replace(',','.').split(':').map(parseFloat);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]};
+const fmtTime=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(s):m+':'+p(s)};
+function parseTranscript(raw){
+  const L=String(raw).replace(/\r/g,'').split('\n').map(s=>s.trim());
+  const reOnly=new RegExp('^[\\[(]?('+TS+')[\\])]?$'),reInline=new RegExp('^[\\[(]?('+TS+')[\\])]?\\s+(.+)$'),reSrt=new RegExp('^('+TS+')\\s*-->');
+  const out=[];let cur=null;
+  const push=()=>{if(cur){cur.text=cur.text.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(cur.text)out.push(cur)}cur=null};
+  for(let i=0;i<L.length;i++){const l=L[i];if(!l||/^WEBVTT/.test(l))continue;let m;
+    if(/^\d+$/.test(l)&&L[i+1]&&reSrt.test(L[i+1]))continue;
+    if((m=reSrt.exec(l))||(m=reOnly.exec(l))){push();cur={t:parseTS(m[1]),text:''};continue}
+    if((m=reInline.exec(l))){push();cur={t:parseTS(m[1]),text:m[2]};continue}
+    if(cur)cur.text+=(cur.text?' ':'')+l}
+  push();
+  return out.filter(x=>isFinite(x.t)).sort((a,b)=>a.t-b.t)}
+const MAINLANG=[null,'en-US','de-DE','en-US','de-DE','en-US','de-DE'];
+const mainLangOf=d=>MAINLANG[d.getDay()];
+function todayProgress(ev,revs,date,lang,o){
+  const day=t=>ymd(new Date(t))===date;
+  const E=ev.filter(e=>day(e.t)&&(e.lang||'en-US')===lang),R=revs.filter(r=>day(r.t));
+  const n=ks=>E.filter(e=>ks.includes(e.k)).length,tick=(o&&o.tick)||{},due=(o&&o.dueNow)||0,goal=(o&&o.goal)||15;
+  return [
+    {id:'rev',tab:'anki',icon:'🧠',title:'間隔複習',min:6,cur:R.length,need:goal,unit:'張',done:R.length>=goal||(due===0&&R.length>0),desc:'先清空到期的卡片，這是長期記得住的關鍵'},
+    {id:'shadow',tab:'shadow',icon:'🎤',title:'影子跟讀',min:8,cur:n(['shadow']),need:5,unit:'句',done:n(['shadow'])>=5,desc:'選 5 句，先聽、再跟、再比對，每句重複到 80 分以上'},
+    {id:'listen',tab:'reader',icon:'🎧',title:'聽力輸入',min:10,cur:tick.listen?1:0,need:1,unit:'',manual:true,done:!!tick.listen,desc:'看一段 5～10 分鐘、約八成聽得懂的影片，跟著同步字幕，遇到卡住的片語就查'},
+    {id:'speak',tab:'coach',icon:'💬',title:'開口輸出',min:5,cur:n(['chat','sim']),need:6,unit:'句',done:n(['chat','sim'])>=6,desc:'用剛學的字造句或跑情境模擬，讓 AI 抓錯'},
+    {id:'fix',tab:'errors',icon:'📒',title:'錯題回補',min:3,cur:n(['quiz']),need:1,unit:'回',done:n(['quiz'])>=1,desc:'針對自己最常錯的地方做一回小測驗'}]}
+const b64ToBytes=b=>{const x=atob(b),a=new Uint8Array(x.length);for(let i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return a};
+const isWav=u=>u.length>12&&u[0]===0x52&&u[1]===0x49&&u[2]===0x46&&u[3]===0x46;
+function pcmToWav(pcm,rate=24000){const n=pcm.length,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);new Uint8Array(b,44).set(pcm);return new Uint8Array(b)}
+const hash53=t=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const ttsKey=(t,l,v,slow)=>[l,v,slow?'s':'n',t.length,hash53(t)].join('|');
+function ttsBody(text,voice,slow,shape){
+  if(shape===0)return {contents:[{role:'user',parts:[{text,speech_metadata:slow?{style:'speaking slowly and clearly'}:undefined}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice}}}};
+  return {contents:[{parts:[{text:(slow?'Say slowly and clearly: ':'')+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}}}
+const spPosSec=(s,now,off=0)=>{if(!s||s.none||s.type!=='episode')return null;const ms=Math.min(s.dur||Infinity,(s.pos||0)+(s.playing?Math.max(0,now-s.at):0));return ms/1000+off};
+/*PURE-END*/
+
+/* ---------- 狀態 ---------- */
+let S=Object.assign({model:'auto',key:'',vault:'',lang:'en-US',mode:'uri',goal:20,pendN:0,article:"Language learning becomes effortless when you combine immersive reading with spaced repetition. Tap any word, or long-press to select a phrase such as 'take a rain check'."},ld('lv_set',{}));
+if(['gemini-2.5-flash','gemini-flash-latest'].includes(S.model))S.model='auto';
+let cards=ld('lv_cards',[]);
+const D=Object.assign({ev:[],revs:[]},ld('lv_data',{}));
+let cur={word:'',ctx:'',res:null},cardNow=null,clips={};
+const LN={'en-US':'🇺🇸 英文','de-DE':'🇩🇪 德文','ja-JP':'🇯🇵 日文'};
+const LNAME={'en-US':'英文','de-DE':'德文','ja-JP':'日文'},LVTXT=()=>S.level||'A2–B1';
+const sv=()=>{try{
+  if(D.ev.length>4000)D.ev=D.ev.slice(-4000);
+  if(D.revs.length>6000)D.revs=D.revs.slice(-6000);
+  localStorage.setItem('lv_cards',JSON.stringify(cards));localStorage.setItem('lv_set',JSON.stringify(S));localStorage.setItem('lv_data',JSON.stringify(D))}catch(e){}counts()};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+function counts(){const n=cards.filter(c=>c.due<=Date.now()).length;$('#due').textContent=n;$('#due').style.display=n?'':'none';$('#tot').textContent=cards.length;
+  const b=$('#sync'),p=Math.ceil(S.pendN||0);b.style.display=(p>0&&S.mode!=='off')?'':'none';b.textContent='🟣 '+p}
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+
+/* ---------- 主題 ---------- */
+const MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+const ICON_MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',ICON_SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function applyTheme(){const m=S.theme||'light',dark=m==='dark'||(m==='auto'&&MQ&&MQ.matches);document.documentElement.dataset.theme=dark?'dark':'light';
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',dark?'#0d1016':'#f4f6fa');
+  const b=$('#btn-theme');if(b)b.innerHTML=dark?ICON_SUN:ICON_MOON}
+if(MQ&&MQ.addEventListener)MQ.addEventListener('change',()=>{if(S.theme==='auto')applyTheme()});
+$('#btn-theme').onclick=()=>{S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';sv();applyTheme();const ts=$('#theme-sel');if(ts)ts.value=S.theme};
+applyTheme();
+
+/* ---------- 分頁 / Modal ---------- */
+function goTab(t){$(`[data-tab="${t}"]`).click()}
+let curTab='today';
+const TITLES={today:'今日',reader:'閱讀',pod:'播客',shadow:'影子跟讀',coach:'對話',anki:'複習',factory:'製卡工廠',errors:'錯題本',dash:'數據',deck:'單字庫'};
+$$('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;curTab=t;$$('.view').forEach(v=>v.classList.remove('on'));$$('#nav button').forEach(x=>x.classList.remove('on'));
+  $('#v-'+t).classList.add('on');(b.closest('#nav')?b:$('#nav-more')).classList.add('on');$('#m-more').classList.remove('on');$('#hd-title').textContent=TITLES[t]||'';
+  if(t==='today')renderToday();if(t==='pod')renderPod();if(t==='anki')nextCard();if(t==='deck')renderDeck();if(t==='dash')renderDash();if(t==='errors')renderErrs();if(t==='shadow')renderShadow()});
+$$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).classList.add('on'));
+$$('[data-close]').forEach(b=>b.onclick=()=>$$('.modal').forEach(m=>m.classList.remove('on')));
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
+$('#nav-more').onclick=()=>{$$('#m-more [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===curTab));$('#m-more').classList.add('on')};
+
+/* ---------- 語音：朗讀 / 辨識 ---------- */
+const VQ=v=>{const n=v.name+' '+(v.voiceURI||'');let q=0;if(/premium/i.test(n))q+=40;if(/enhanced|improved/i.test(n))q+=30;if(/neural|natural|online/i.test(n))q+=30;if(/siri/i.test(n))q+=25;if(/google/i.test(n))q+=15;if(v.localService===false)q+=5;if(/compact/i.test(n))q-=10;return q};
+const voicesFor=lang=>{const pre=lang.slice(0,2);return (window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>v.lang.replace('_','-').startsWith(pre))};
+function pickVoice(lang){const L=lang.replace('_','-'),vs=voicesFor(lang);if(!vs.length)return null;
+  const uri=(S.voices||{})[L],chosen=uri&&vs.find(v=>v.voiceURI===uri);if(chosen)return chosen;
+  return vs.map(v=>({v,q:VQ(v)+(v.lang.replace('_','-')===L?5:0)})).sort((a,b)=>b.q-a.q)[0].v}
+function speakSys(t,lang=S.lang,rate=S.rate||.95){if(!t)return;try{ttsEl.pause()}catch(e){}const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return toast('此瀏覽器不支援語音，請改用 Safari 開啟');
+  if(ss.speaking||ss.pending)ss.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;u.volume=1;
+  const v=pickVoice(lang);if(v)u.voice=v;
+  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')toast('語音失敗：'+e.error+'（檢查靜音開關/音量）')};
+  ss.speak(u);if(ss.paused)ss.resume()}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+
+/* ---------- Gemini 自然語音（TTS）：iOS 解鎖播放、本機快取、失敗自動退回系統語音 ---------- */
+const GV=['Kore','Puck','Zephyr','Leda','Aoede','Charon','Fenrir','Sulafat','Achird','Vindemiatrix','Orus','Callirrhoe','Autonoe','Enceladus','Iapetus','Umbriel','Algieba','Despina','Erinome','Algenib','Rasalgethi','Laomedeia','Achernar','Alnilam','Schedar','Gacrux','Pulcherrima','Zubenelgenubi','Sadachbia','Sadaltager'];
+const TTS_MODELS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts-preview','gemini-2.5-pro-preview-tts'];
+const ttsEl=new Audio(),ttsMemo=new Map();let ttsTok=0,ttsCool=0,ttsFails=0,ttsUnlocked=false;
+const SIL='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+function unlockAudio(){if(ttsUnlocked)return;ttsUnlocked=true;try{ttsEl.src=SIL;const p=ttsEl.play();if(p&&p.catch)p.catch(()=>{ttsUnlocked=false})}catch(e){ttsUnlocked=false}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+const tdb=()=>new Promise((res,rej)=>{const o=indexedDB.open('lvtts',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>res(o.result);o.onerror=()=>rej(o.error)});
+async function tGet(k){try{const d=await tdb();return await new Promise(r=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
+async function tPut(k,buf){try{const d=await tdb(),st=d.transaction('a','readwrite').objectStore('a');st.put({t:Date.now(),b:buf},k);
+  const c=st.count();c.onsuccess=()=>{if(c.result>400){const all=[];st.openCursor().onsuccess=e=>{const cu=e.target.result;if(cu){all.push([cu.key,cu.value.t]);cu.continue()}else all.sort((a,b)=>a[1]-b[1]).slice(0,60).forEach(x=>st.delete(x[0]))}}}}catch(e){}}
+async function genTTS(text,voice,slow){
+  if(Date.now()<ttsCool)return null;
+  const models=[...new Set([S.ttsModel,...TTS_MODELS].filter(Boolean))];let last='';
+  for(const m of models){
+    for(const shape of [0,1]){
+      try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(ttsBody(text,voice,slow,shape))});
+        const d=await r.json();
+        if(d.error){last=d.error.message||('HTTP '+r.status);
+          if(r.status===429||/quota|rate.?limit|exhaust/i.test(last)){ttsCool=Date.now()+60000;S.ttsErr='額度暫時用完：'+last.slice(0,60);sv();toast('Gemini 語音額度暫時用完，1 分鐘內先用系統語音');return null}
+          if(r.status===400&&shape===0)continue;
+          break}
+        const part=(d.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
+        if(!part){last='沒有音訊內容（'+(d.candidates?.[0]?.finishReason||'空白')+'）';break}
+        const u=b64ToBytes(part.inlineData.data),mt=part.inlineData.mimeType||'';
+        ttsFails=0;if(S.ttsModel!==m||S.ttsErr){S.ttsModel=m;S.ttsErr='';sv()}
+        return isWav(u)?u:pcmToWav(u,+((mt.match(/rate=(\d+)/)||[])[1])||24000)
+      }catch(e){last=e.message;break}}}
+  S.ttsErr=last.slice(0,80);sv();if(++ttsFails>=3)ttsCool=Date.now()+300000;
+  toast('自然語音失敗，改用系統語音（'+last.slice(0,40)+'）');return null}
+function playBytes(bytes){try{const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),old=ttsEl.dataset.u;
+  ttsEl.src=url;ttsEl.dataset.u=url;if(old)URL.revokeObjectURL(old);ttsEl.playbackRate=1;
+  const p=ttsEl.play();if(p&&p.catch)p.catch(()=>toast('播放被系統擋住，請再點一次 🔊（這句已存好，會立刻播）'))}catch(e){toast('播放失敗：'+e.message)}}
+async function speakG(text,lang,rate){
+  const slow=rate<.8,voice=S.gv||'Kore',key=ttsKey(text,lang,voice,slow),tok=++ttsTok;
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{ttsEl.pause()}catch(e){}
+  let bytes=ttsMemo.get(key);
+  if(!bytes){const c=await tGet(key);if(c&&c.b)bytes=new Uint8Array(c.b)}
+  if(!bytes){const w=setTimeout(()=>{if(tok===ttsTok)toast('⏳ 生成自然語音…')},600);
+    bytes=await genTTS(text,voice,slow);clearTimeout(w);
+    if(tok!==ttsTok)return;
+    if(!bytes){speakSys(text,lang,rate);return}
+    tPut(key,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))}
+  ttsMemo.set(key,bytes);if(ttsMemo.size>30)ttsMemo.delete(ttsMemo.keys().next().value);
+  if(tok!==ttsTok)return;playBytes(bytes)}
+function speak(t,lang=S.lang,rate=S.rate||.95){
+  if(!t)return;t=String(t);
+  const short=t.trim().split(/\s+/).length<=2&&t.length<=18&&!S.ttsWords;
+  if((S.tts||'gemini')==='gemini'&&S.key&&!short&&Date.now()>=ttsCool){speakG(t,lang,rate);return}
+  speakSys(t,lang,rate)}
+function fillTts(){$('#tts-eng').value=S.tts||'gemini';$('#tts-voice').innerHTML=GV.map(v=>`<option ${v===(S.gv||'Kore')?'selected':''}>${v}</option>`).join('');$('#tts-words').checked=!!S.ttsWords;
+  $('#tts-info').textContent=(S.key?'':'尚未填 Gemini API Key，會使用系統語音。')+(S.ttsModel?'使用模型：'+S.ttsModel+'。':'')+(S.ttsErr?'上次錯誤：'+S.ttsErr:'聽過的句子會存在手機，下次立刻播放、不花額度。')}
+$('#btn-speak').onclick=()=>speak(cur.word);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function recErr(e){toast({'not-allowed':'請允許麥克風與語音辨識（設定→Safari→麥克風；並開啟 設定→一般→鍵盤→啟用聽寫）','service-not-allowed':'此環境不允許語音辨識，請改用 Safari 開啟','no-speech':'沒聽到聲音，再試一次','audio-capture':'找不到麥克風','network':'語音辨識需要網路','language-not-supported':'此語言不支援語音辨識'}[e]||'語音辨識失敗：'+e)}
+function startRec({onPartial,onEnd}){
+  if(!SR){toast('此瀏覽器不支援語音辨識（iPhone 請用 Safari，且需開啟「聽寫」）');return false}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{ttsEl.pause()}catch(e){}
+  try{rec&&rec.abort()}catch(e){}
+  const r=new SR();rec=r;r.lang=S.lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  let fin='',done=false;const end=err=>{if(done)return;done=true;onEnd&&onEnd(fin,err)};
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;fin=t;onPartial&&onPartial(t)};
+  r.onerror=e=>end(e.error);r.onend=()=>end();
+  try{r.start()}catch(e){toast('無法啟動麥克風');return false}
+  return true}
+
+/* ---------- Gemini ---------- */
+async function listModels(force){
+  if(!force&&S.models?.length&&Date.now()-(S.modelsAt||0)<864e5)return S.models;
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':S.key}});
+  const d=await r.json();if(d.error)throw new Error(d.error.message);
+  const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+  const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n));
+  ms.sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||ver(b)-ver(a));
+  S.models=ms;S.modelsAt=Date.now();sv();return ms}
+async function gem(parts,{json=false,tools,fast=false,cfg}={}){
+  gem.err='';
+  if(!S.key){gem.err='尚未設定 API Key';toast('請先到 ⚙️ 設定填入 Gemini API Key');return null}
+  const body={contents:[{parts}]};
+  if(json||cfg)body.generationConfig=Object.assign(json?{responseMimeType:'application/json'}:{},cfg||{});
+  if(tools)body.tools=tools;
+  let chain=[];try{chain=[...await listModels()]}catch(e){if(/API key|permission|invalid/i.test(e.message)){toast('API Key 無效：'+e.message.slice(0,40));return null}}
+  if(fast)chain=[...chain.filter(m=>/lite/.test(m)),...chain.filter(m=>!/lite/.test(m))];
+  if(S.model&&S.model!=='auto')chain.unshift(S.model);
+  chain=[...new Set([...chain.slice(0,4),'gemini-flash-latest'])];
+  let last='';
+  for(let i=0;i<chain.length;i++){
+    try{
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(chain[i])+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(d.error){last=d.error.message||'API 錯誤';
+        const retry=[404,429,500,503].includes(r.status)||/high demand|overloaded|unavailable|not found|no longer|deprecated/i.test(last);
+        if(retry&&i<chain.length-1){toast(`切換模型重試（${i+1}/${chain.length-1}）…`);await new Promise(s=>setTimeout(s,800));continue}
+        throw new Error(last)}
+      const txt=d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+      if(!txt){throw new Error(d.promptFeedback?.blockReason?'內容被擋下：'+d.promptFeedback.blockReason:'AI 回傳空白（'+(d.candidates?.[0]?.finishReason||'無內容')+'）')}
+      return txt;
+    }catch(e){last=e.message;if(i>=chain.length-1)break}}
+  gem.err=last;S.modelsAt=0;toast('AI 錯誤：'+last.slice(0,60));return null}
+
+/* ---------- 閱讀 / 查字 ---------- */
+let txLines=S.tx||[],txIdx=-1,lastUser=0,ytp=null,wsCache=null,lastHide=0,txJob=null,podBind=null;
+const YT_RE=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
+const wordsHtml=t=>S.lang.startsWith('ja')?esc(t):t.split(/(\s+)/).map(p=>/^\s*$/.test(p)?esc(p):`<span class="w">${esc(p)}</span>`).join('');
+const sentsOf=t=>(String(t).match(/[^.!?。！？]+(?:[.!?。！？]+["'”’)\]]*|$)/g)||[String(t)]).map(x=>x.trim()).filter(Boolean);
+function renderReader(){const el=$('#reader');txIdx=-1;wsCache=null;
+  if(txLines.length){el.innerHTML=txLines.map((l,i)=>`<div class="ln" data-i="${i}"><span class="ts" data-t="${l.t}">${fmtTime(l.t)}</span><div class="tx">${sentsOf(l.text).map(x=>`<span class="sn">${wordsHtml(x)}</span>`).join('')}</div></div>`).join('');return}
+  if(S.lang.startsWith('ja')){el.textContent=S.article;return}
+  el.innerHTML=wordsHtml(S.article)}
+function showArticle(t){if(typeof txJob!=='undefined'&&txJob)txJob.stop=true;try{ytp&&ytp.pauseVideo&&ytp.pauseVideo()}catch(e){}S.article=t;S.tx=null;S.job=null;S.src=null;S.spLoaded=null;txLines=[];shI=0;sv();renderReader()}
+function showTranscript(lines,vid){if(podBind&&vid&&vid===podBind.vid){podFromYT(lines);return}txLines=lines;S.tx=lines;S.article=lines.map(l=>l.text).join('\n');if(vid){S.vid=vid;S.src='yt';S.spLoaded=null}shI=0;sv();renderReader();spBarUpdate()}
+/* YouTube 播放器：轉錄稿跟著影片時間高亮、點時間跳轉 */
+function loadYTApi(){return new Promise(res=>{if(window.YT&&YT.Player)return res(true);
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>res(false);
+  window.onYouTubeIframeAPIReady=()=>res(true);document.head.appendChild(s);setTimeout(()=>res(!!(window.YT&&YT.Player)),8000)})}
+async function mountPlayer(vid){
+  const f=$('#yt'),org=location.protocol.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'';
+  S.vid=vid;sv();ytp=null;f.style.display='block';
+  f.src=`https://www.youtube-nocookie.com/embed/${vid}?enablejsapi=1&playsinline=1&rel=0${org}`;
+  if(!(await loadYTApi()))return toast('無法載入 YouTube 播放器介面，逐字稿不會自動跟著影片跑');
+  try{ytp=new YT.Player('yt',{events:{onReady:()=>{}}})}catch(e){toast('播放器同步啟動失敗')}}
+setInterval(()=>{
+  if(!txLines.length)return;
+  let t=null;
+  if(S.src==='sp'){t=spTime();spBarUpdate()}else if(ytp&&typeof ytp.getCurrentTime==='function'){try{t=ytp.getCurrentTime()}catch(e){}}
+  if(t===null||t===undefined||!isFinite(t))return;
+  let lo=0,hi=txLines.length-1,idx=-1;
+  while(lo<=hi){const mid=(lo+hi)>>1;if(txLines[mid].t<=t+.25){idx=mid;lo=mid+1}else hi=mid-1}
+  if(idx===txIdx)return;
+  const rd=$('#reader');rd.querySelector('.ln.cur')?.classList.remove('cur');txIdx=idx;if(idx<0)return;
+  const el=rd.querySelector(`.ln[data-i="${idx}"]`);if(!el)return;el.classList.add('cur');
+  if(Date.now()-lastUser>4000)rd.scrollTo({top:Math.max(0,el.offsetTop-rd.clientHeight/3),behavior:'smooth'})},400);
+let LK=ld('lv_lk',{}),lkTok=0;
+function lkSave(){try{const ks=Object.keys(LK);if(ks.length>300)ks.sort((a,b)=>LK[a].t-LK[b].t).slice(0,60).forEach(k=>delete LK[k]);localStorage.setItem('lv_lk',JSON.stringify(LK))}catch(e){}}
+function showLookup(o){cur.res=o;
+  const lem=o.lemma&&String(o.lemma).toLowerCase()!==cur.word.toLowerCase()?` <span class="badge">原形 ${esc(o.lemma)}</span>`:'';
+  const ipa=o.ipa?` <span class="mu">/${esc(String(o.ipa).replace(/^\/|\/$/g,''))}/</span>`:'';
+  $('#lr').innerHTML=`<div><b>${esc(o.pos||'')}</b>${ipa}${lem}</div><div style="margin:4px 0">${esc(o.meaning)}</div><div><i>${esc(o.example||'')}</i></div><div class="mu">${esc(o.exampleZh||'')}</div>${o.tip?`<div class="fb">💡 ${esc(o.tip)}</div>`:''}`}
+async function lookup(text,ctx0){
+  text=text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!text||text.length>120)return;
+  const full=txLines.length?S.article:$('#reader').textContent,i=full.indexOf(text),tok=++lkTok;
+  cur={word:text,ctx:ctx0||full.slice(Math.max(0,i-80),i+text.length+80).replace(/\n/g,' '),res:null};
+  $('#lw').textContent=text;
+  const ck=[S.lang,text.toLowerCase(),hash53(cur.ctx)].join('|');
+  if(LK[ck]){LK[ck].t=Date.now();showLookup(LK[ck].o);return}
+  $('#lr').textContent='⏳ 解析中…';
+  const r=await gem([{text:`你是溫暖、精準的語言家教。學習者母語是繁體中文，正在學${LNAME[S.lang]||S.lang}，程度 CEFR ${LVTXT()}。請依「語境」解析「${text}」，不要只給字典義。上下文：「${cur.ctx}」。只回 JSON：{"lemma":"辭書原形","pos":"詞性","ipa":"音標（英文德文用 IPA，日文用假名）","meaning":"此語境下的繁體中文釋義，簡短","example":"一個適合該程度、自然道地的外文例句","exampleZh":"例句繁體中文翻譯","tip":"一句話用法提醒，例如常見搭配或易混淆處；沒有就給空字串"}`}],{json:true,fast:true,cfg:{temperature:.3}});
+  if(tok!==lkTok)return;
+  if(r===null){$('#lr').textContent='';return}
+  const o=pj(r);
+  if(o&&o.meaning){LK[ck]={t:Date.now(),o};lkSave();showLookup(o)}
+  else{cur.res={meaning:r,example:cur.ctx};$('#lr').textContent=r}}
+let pSel=null,pT=null;
+const wordSpans=()=>wsCache||(wsCache=[...$('#reader').querySelectorAll('.w')]);
+function setPhrase(a,b){const ws=wordSpans();a=Math.max(0,a);b=Math.min(ws.length-1,b);if(a>b||!ws.length)return;pSel={a,b};
+  $$('.w.hit').forEach(x=>x.classList.remove('hit'));for(let i=a;i<=b;i++)ws[i].classList.add('hit');
+  const text=ws.slice(a,b+1).map(x=>x.textContent).join(' '),ctx=ws.slice(Math.max(0,a-14),b+15).map(x=>x.textContent).join(' ');
+  $('#phr').style.display='flex';clearTimeout(pT);pT=setTimeout(()=>lookup(text,ctx),a===b?0:500)}
+$('#reader').addEventListener('click',e=>{const w=e.target.closest('.w');
+  if(w&&getSelection().toString().trim()===''){const i=wordSpans().indexOf(w);if(i>=0){setPhrase(i,i);speak(w.textContent)}}});
+$('#phr').addEventListener('click',e=>{const k=e.target.dataset.ph;if(!k||!pSel)return;let{a,b}=pSel;
+  if(k==='l')a--;else if(k==='r')b++;else if(k==='dl'){if(a<b)a++}else if(k==='dr'){if(a<b)b--}
+  setPhrase(a,b);speak(wordSpans().slice(pSel.a,pSel.b+1).map(x=>x.textContent).join(' '))});
+let selT;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{const s=getSelection();
+  if(s.rangeCount&&!s.isCollapsed&&$('#reader').contains(s.anchorNode)){const t=s.toString().trim();if(t.split(/\s+/).length>1||S.lang.startsWith('ja'))lookup(t)}},700)});
+$('#btn-add').onclick=()=>{if(!cur.word)return toast('請先點選單字');const r=cur.res||{};
+  addCard(cur.word,(r.pos?r.pos+' ':'')+(r.meaning||'待補充')+(r.lemma&&String(r.lemma).toLowerCase()!==cur.word.toLowerCase()?`（原形：${r.lemma}）`:''),r.example||cur.ctx,{exampleZh:r.exampleZh})};
+$('#reader').addEventListener('click',e=>{const s=e.target.closest('.ts');if(!s)return;
+  if(S.src==='sp'){lastUser=0;spSeek(+s.dataset.t)}else if(ytp&&typeof ytp.seekTo==='function'){lastUser=0;ytp.seekTo(+s.dataset.t,true);ytp.playVideo()}else toast('播放器還沒準備好，稍等幾秒再點')});
+['touchstart','wheel','mousedown'].forEach(ev=>$('#reader').addEventListener(ev,()=>{lastUser=Date.now()},{passive:true}));
+$('#go-shadow').onclick=()=>goTab('shadow');
+$('#go-factory').onclick=()=>{$('#fa-text').value=S.article;goTab('factory')};
+
+/* ---------- 卡片 ---------- */
+function addCard(word,meaning,example='',o={}){
+  word=String(word||'').trim();if(!word)return false;
+  if(cards.some(c=>c.word.toLowerCase()===word.toLowerCase()&&(c.lang||'en-US')===S.lang)){if(!o.quiet)toast('已存在：'+word);return false}
+  const c={id:Date.now()+Math.random(),word,meaning:meaning||'',example:example||'',exampleZh:o.exampleZh||'',cloze:o.cloze||mkCloze(example||'',word,S.lang)||'',lang:S.lang,created:Date.now(),interval:0,ease:2.5,reps:0,due:Date.now()};
+  cards.unshift(c);D.ev.push({t:c.created,k:'add',lang:S.lang,word,meaning:c.meaning,example:c.example});
+  touch(1);if(!o.quiet)toast('已加入：'+word);return true}
+
+/* ---------- Obsidian 自動同步（每日筆記） ---------- */
+let fsT=null,flushing=false;
+function touch(n=1){S.pendN=(S.pendN||0)+n;sv();
+  if(S.mode==='fs'){clearTimeout(fsT);fsT=setTimeout(flushFS,2500)}else if(S.mode==='uri'&&S.pendN>=6)flushURI()}
+const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open('lv',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');
+  o.onsuccess=()=>{const t=o.result.transaction('h',m==='get'?'readonly':'readwrite'),s=t.objectStore('h'),q=m==='get'?s.get('dir'):s.put(v,'dir');q.onsuccess=()=>res(q.result);q.onerror=rej};o.onerror=rej});
+async function fsWrite(dir,path,text,{onlyIfMissing}={}){
+  let d=dir;for(const p of path.slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});
+  const name=path[path.length-1];
+  if(onlyIfMissing){try{await d.getFileHandle(name);return false}catch(e){}}
+  const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();return true}
+async function getDir(){const dir=await idb('get');if(!dir)return null;if((await dir.queryPermission({mode:'readwrite'}))!=='granted')return null;return dir}
+async function flushFS(){
+  if(flushing)return;flushing=true;
+  try{const dir=await getDir();if(!dir)return;
+    const date=ymd();
+    await fsWrite(dir,['LinguaVault','Daily',date+'.md'],dailyMd(date,D.ev,D.revs,cards));
+    for(const e of D.ev.filter(e=>e.k==='add'&&ymd(new Date(e.t))===date))await fsWrite(dir,['LinguaVault','Words',wl(e.word)+'.md'],wordMd(e,date),{onlyIfMissing:true});
+    S.pendN=0;sv();toast('✅ 已自動同步到 Obsidian')}
+  catch(e){}finally{flushing=false}}
+async function fsAll(){
+  try{const dir=await getDir();if(!dir)return toast('請先在設定選擇 Vault 資料夾並允許存取');
+    const dates=[...new Set([...D.ev.map(e=>ymd(new Date(e.t))),...D.revs.map(r=>ymd(new Date(r.t)))])];
+    for(const d of dates)await fsWrite(dir,['LinguaVault','Daily',d+'.md'],dailyMd(d,D.ev,D.revs,cards));
+    for(const c of cards)await fsWrite(dir,['LinguaVault','Words',wl(c.word)+'.md'],wordMd(c,ymd(new Date(c.created||Date.now()))),{onlyIfMissing:true});
+    S.pendN=0;sv();toast(`✅ 已同步 ${dates.length} 份日誌、${cards.length} 個單字筆記`)}
+  catch(e){toast('同步失敗：'+(e.message||e).toString().slice(0,40))}}
+function flushURI(){
+  if(!S.vault)return toast('請先在設定填 Vault 名稱');
+  const date=ymd(),mdText=dailyMd(date,D.ev,D.revs,cards);S.pendN=0;sv();
+  location.href=`obsidian://new?vault=${encodeURIComponent(S.vault)}&file=${encodeURIComponent('LinguaVault/Daily/'+date)}&overwrite=true&content=${encodeURIComponent(mdText)}`}
+document.addEventListener('click',async()=>{if(S.mode==='fs'&&S.pendN>0){try{const d=await idb('get');if(d&&(await d.queryPermission({mode:'readwrite'}))==='prompt')await d.requestPermission({mode:'readwrite'});flushFS()}catch(e){}}},{capture:true});
+$('#sync').onclick=()=>S.mode==='fs'?flushFS():flushURI();
+$('#btn-all').onclick=()=>S.mode==='fs'?fsAll():flushURI();
+$('#pick').onclick=async()=>{if(!window.showDirectoryPicker)return toast('此瀏覽器不支援（iPhone 請用 URI 模式）');
+  try{const d=await window.showDirectoryPicker({mode:'readwrite'});await idb('put',d);$('#fsinfo').textContent='已連結：'+d.name;S.mode='fs';$('#mode').value='fs'}catch(e){}};
+
+/* ---------- 匯入 ---------- */
+$('#go-paste').onclick=()=>{const t=$('#paste').value.trim();if(!t)return;$('#yt').style.display='none';showArticle(t);$('#m-src').classList.remove('on')};
+$('#go-sync').onclick=()=>{podBind=null;
+  const u=$('#url').value.trim(),raw=$('#tx-paste').value.trim(),msg=$('#src-msg'),m=u.match(YT_RE);
+  if(!m){msg.textContent='請先在上方貼上 YouTube 影片網址';return}
+  const ls=raw?parseTranscript(raw):[];
+  if(raw&&ls.length<3){msg.innerHTML='❌ 看不出時間格式。轉錄稿每段前面要有時間，像 <code>0:04 文字</code>，或時間自己一行。';return}
+  if(txJob)txJob.stop=true;S.job=null;
+  if(ls.length){showTranscript(ls,m[1]);toast(`✅ 已載入 ${ls.length} 段，播放時會自動高亮`)}
+  else toast('已載入影片，但沒有轉錄稿可同步');
+  mountPlayer(m[1]);msg.textContent='';$('#m-src').classList.remove('on')};
+const errHint=e=>/fetch|network|Load failed|NetworkError/i.test(e)?'→ 連線被擋住：請用 Safari 開自己的 https 網址，不要在 Claude 預覽或 App 內建瀏覽器裡開。':/quota|429|RESOURCE|exhaust/i.test(e)?'→ 免費額度用完，稍後再試。':/API key|permission|尚未設定/i.test(e)?'→ API Key 有問題，到 ⚙️ 設定填入並按「測試連線」。':/private|unsupported|public|invalid argument|INVALID/i.test(e)?'→ 影片可能不是公開，或太長 / 不支援，換一支 10 分鐘內的公開影片試試。':'→ 先換一支較短的公開影片試試。';
+/* ---------- AI 分段聽寫（長影片也可，每 10 分鐘一段，邊做邊顯示） ---------- */
+let wake=null,txRun=false;
+async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+function setTxStatus(t,running){const bar=$('#tx-bar');bar.style.display=t?'flex':'none';$('#tx-status').textContent=t||'';const pp=$('#pod-prog');if(pp)pp.textContent=t||'';$('#tx-stop').style.display=running?'':'none'}
+$('#tx-stop').onclick=()=>{if(txJob){txJob.stop=true}S.job=null;sv();txRun=false;keepAwake(false);setTxStatus('已停止（已完成的部分會保留）',false)};
+async function runTx(vid,dur,startIdx,msg,resume){
+  if(txJob)txJob.stop=true;
+  const yu='https://www.youtube.com/watch?v='+vid,CH=600,n=dur?Math.ceil(dur/CH):12,job=txJob={stop:false};
+  let all=resume?[...txLines]:[];const gaps=resume&&S.job&&S.job.gaps?[...S.job.gaps]:[];
+  txRun=true;keepAwake(true);
+  const save=next=>{S.job=next>=n?null:{vid,dur,next,gaps,pod:podBind?podBind.id:null};sv()};
+  const push=ls=>{const seen=new Set(all.map(x=>x.t+'|'+x.text));ls.forEach(x=>{if(!seen.has(x.t+'|'+x.text))all.push(x)});all.sort((x,y)=>x.t-y.t);
+    const rd=$('#reader'),st=rd.scrollTop;showTranscript(all,vid);rd.scrollTop=st};
+  const doChunk=async i=>{
+    const a=i*CH,b=dur?Math.min(dur,a+CH):a+CH;let intr=0;
+    setTxStatus(`🤖 AI 聽寫中 ${i+1}/${dur?n:'?'} 段（${fmtTime(a)}–${fmtTime(b)}）｜跳出 App 後回來會自動接續`,true);
+    for(let k=0;k<3&&!job.stop;k++){
+      const t0=Date.now();
+      const part=(dur&&dur<=CH)?{fileData:{fileUri:yu}}:{fileData:{fileUri:yu},videoMetadata:{startOffset:a+'s',endOffset:b+'s'}};
+      const t=await gem([part,{text:`請完整聽寫輸出這段影片音訊的逐字稿（使用 ${S.lang} 原語言，不要翻譯、不要摘要）。每一小段（約 1～2 句）獨立一行，行首標上該行在「這段影片裡」的開始時間，格式 [MM:SS]，從 [00:00] 開始算。不要加任何前言或結語。`}]);
+      if(job.stop)return null;
+      if(t){const ls=parseTranscript(t);if(ls.length){
+        const mx=Math.max(...ls.map(x=>x.t)),rel=!(a>0&&mx>(b-a)+45);
+        return ls.map(x=>({t:Math.round((rel?x.t+a:x.t)*10)/10,text:x.text}))}}
+      if(lastHide>t0&&intr++<5){k--;await new Promise(r=>setTimeout(r,1500))}}
+    return null};
+  if(!resume){
+    const first=await doChunk(0);
+    if(!first){txRun=false;keepAwake(false);setTxStatus('',false);const e=gem.err||'AI 沒有回傳可用的內容';
+      if(msg)msg.innerHTML=`❌ 取得失敗：<b>${esc(e).slice(0,200)}</b><br>${errHint(e)}`;return false}
+    push(first);save(1);toast('✅ 第一段完成，可以開始看了；後面的段落會陸續補上')}
+  (async()=>{
+    for(let i=resume?startIdx:1;i<n&&!job.stop;i++){
+      const ls=await doChunk(i);
+      if(job.stop)return;
+      if(ls)push(ls);else{gaps.push(`${fmtTime(i*CH)}–${fmtTime(dur?Math.min(dur,(i+1)*CH):(i+1)*CH)}`);if(!dur){save(n);break}}
+      save(i+1)}
+    if(job.stop)return;
+    S.job=null;sv();txRun=false;keepAwake(false);
+    setTxStatus(`✅ 聽寫完成，共 ${all.length} 行${gaps.length?'｜⚠️ 失敗略過：'+gaps.join('、'):''}（時間點可能有 1～2 秒誤差）`,false);
+    setTimeout(()=>{if(txJob===job&&!txRun)setTxStatus('',false)},15000)})();
+  return true}
+async function aiTranscribe(vid,msg){
+  mountPlayer(vid);
+  let dur=0;for(let i=0;i<24&&!dur;i++){try{dur=ytp&&ytp.getDuration?Math.floor(ytp.getDuration()):0}catch(e){}if(!dur)await new Promise(r=>setTimeout(r,500))}
+  return runTx(vid,dur,0,msg,false)}
+function maybeResume(){const j=S.job;if(!j||!S.key||(txJob&&!txJob.stop&&txRun)||!txLines.length)return;
+  toast('接續上次未完成的聽寫…');podBind=j.pod?{id:j.pod,vid:j.vid}:null;runTx(j.vid,j.dur,j.next,null,true)}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')lastHide=Date.now();
+  else{if(txRun)keepAwake(true);setTimeout(maybeResume,1200)}});
+$('#go-url').onclick=async()=>{podBind=null;
+  const u=$('#url').value.trim(),msg=$('#src-msg');if(!u)return;
+  const m=u.match(YT_RE);
+  if(m){msg.innerHTML='⏳ 準備中：讀取影片長度，並每 10 分鐘分一段聽寫，第一段完成就能開始看…';
+    if(await aiTranscribe(m[1],msg)){msg.textContent='';$('#m-src').classList.remove('on')}
+    return}
+  $('#yt').style.display='none';msg.innerHTML='⏳ AI 處理中…';
+  const t=await gem([{text:`請擷取並原文輸出此網頁的主要文章內容（不要翻譯與摘要）：${u}`}],{tools:[{url_context:{}}]});
+  if(t&&t.trim().length>=20){showArticle(t.trim());msg.textContent='';$('#m-src').classList.remove('on');toast('✅ 已載入內容')}
+  else{const e=gem.err||'沒有回傳內容';msg.innerHTML=`❌ 取得失敗：<b>${esc(e).slice(0,200)}</b><br>${errHint(e)}`}};
+$('#clip').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();clips={};
+  txt.replace(/^\uFEFF/,'').split('==========').forEach(b=>{const l=b.trim().split(/\r?\n/);if(l.length<4)return;
+    const meta=l[1]||'';if(/書籤|Bookmark/.test(meta)&&!/標註|Highlight/.test(meta))return;
+    const t=l.slice(3).join(' ').trim();if(t)(clips[l[0].trim()]=clips[l[0].trim()]||[]).push(t)});
+  const ks=Object.keys(clips);$('#books').innerHTML=ks.length?ks.map((k,i)=>`<button data-b="${i}" style="width:100%;text-align:left;margin:3px 0">📚 ${esc(k)}（${clips[k].length}）</button>`).join(''):'<p class="mu">找不到標註內容</p>';
+  $$('#books [data-b]').forEach(b=>b.onclick=()=>{$('#yt').style.display='none';showArticle(clips[ks[b.dataset.b]].join('\n\n'));$('#m-src').classList.remove('on')})};
+$('#mdfile').onchange=async e=>{if(e.target.files[0])$('#imp').value=await e.target.files[0].text()};
+$('#go-imp').onclick=()=>{let n=0;$('#imp').value.split('\n').forEach(l=>{if(!l.includes('::'))return;
+  const p=l.split('::').map(s=>s.replace(/^[-*]\s*/,'').trim());if(p[0]&&p[1]&&addCard(p[0],p[1],p[2]||'',{quiet:true}))n++});
+  renderDeck();$('#m-imp').classList.remove('on');toast(`匯入 ${n} 張`)};
+
+/* ---------- 🎤 跟讀教練 ---------- */
+let shI=0,shSents=[],shLast=null,shOn=false;
+function renderShadow(){
+  shSents=splitSentences(S.article,S.lang);if(shI>=shSents.length)shI=0;
+  const el=$('#sh-sent');$('#sh-res').style.display='none';shLast=null;
+  if(!shSents.length){el.textContent='請先到「閱讀」匯入文章或影片逐字稿';$('#sh-info').textContent='';return}
+  el.textContent=shSents[shI];$('#sh-info').textContent=`${shI+1} / ${shSents.length}`}
+function shMove(d){if(!shSents.length)return;shI=(shI+d+shSents.length)%shSents.length;renderShadow()}
+$('#sh-prev').onclick=()=>shMove(-1);$('#sh-next').onclick=()=>shMove(1);
+$('#sh-play').onclick=()=>speak(shSents[shI]);$('#sh-slow').onclick=()=>speak(shSents[shI],S.lang,.6);
+$('#sh-rec').onclick=()=>{
+  const btn=$('#sh-rec');
+  if(shOn){try{rec&&rec.stop()}catch(e){}return}
+  if(!shSents.length)return toast('請先匯入內容');
+  const ref=shSents[shI],box=$('#sh-res');
+  const ok=startRec({
+    onPartial:t=>{box.style.display='block';box.innerHTML='<span class="mu">辨識中：</span>'+esc(t)},
+    onEnd:(t,err)=>{shOn=false;btn.textContent='🎤 按下開始跟讀';if(err&&!t)return recErr(err);if(!t){box.style.display='none';return toast('沒聽到聲音，再試一次')}showShadow(ref,t)}});
+  if(ok){shOn=true;btn.textContent='⏹ 念完了，按此結束'}};
+function showShadow(ref,heard){
+  const r=scoreSentence(ref,heard,S.lang),ja=S.lang.startsWith('ja');
+  shLast={ref,heard,missed:r.missed,score:r.score};
+  D.ev.push({t:Date.now(),k:'shadow',lang:S.lang,score:r.score,ref});touch(1);
+  const face=r.score>=90?'🌟 很棒！':r.score>=70?'👍 不錯':r.score>=40?'💪 再加油':'🔁 再試一次';
+  $('#sh-res').style.display='block';
+  $('#sh-res').innerHTML=`<div class="big" style="color:${r.score>=85?'var(--ok)':r.score>=60?'var(--wa)':'var(--da)'}">${r.score}%</div><div>${face}</div>
+  <div style="font-size:19px;line-height:1.9;margin:8px 0">${r.items.map(x=>x.n&&x.hit===false?`<span class="badw">${esc(x.d)}</span>`:`<span class="okw">${esc(x.d)}</span>`).join(ja?'':' ')}</div>
+  <div class="mu">你念的：${esc(heard)}</div>
+  <div class="row" style="margin-top:10px"><button data-sh="again">🔁 再試</button><button data-sh="next" class="pr">下一句 ▶</button><button data-sh="tip">🤖 發音建議</button>${r.missed.length?'<button data-sh="miss">📌 念錯的字入庫</button>':''}</div><div id="sh-tip" class="fb" style="display:none"></div>`}
+$('#sh-res').addEventListener('click',async e=>{const a=e.target.dataset.sh;if(!a||!shLast)return;
+  if(a==='again'){$('#sh-res').style.display='none';$('#sh-rec').click()}
+  else if(a==='next')shMove(1);
+  else if(a==='tip'){const box=$('#sh-tip');box.style.display='block';box.textContent='⏳ 分析中…';
+    const r=await gem([{text:`學習者在跟讀「${shLast.ref}」（${S.lang}），語音辨識聽成「${shLast.heard}」，漏掉或念錯的字：${shLast.missed.join('、')||'無'}。請用繁體中文簡短（100 字內）說明：可能的發音問題、這些字的發音與重音要點（可用音標）、一個練習技巧。`}]);
+    box.innerHTML=r?md(r):'取得失敗，請再試一次'}
+  else if(a==='miss'){toast('⏳ 查詢釋義…');
+    const r=await gem([{text:`目標語言 ${S.lang}。句子：「${shLast.ref}」。請給下列單字的詞性與在此句中的繁體中文釋義：${shLast.missed.join('、')}。只回 JSON 陣列：[{"word":"辭書形","pos":"詞性","meaning":"釋義"}]`}],{json:true});
+    const arr=pj(r);if(!Array.isArray(arr))return toast('查詢失敗，請再試一次');
+    let n=0;arr.forEach(w=>{if(addCard(w.word,(w.pos?w.pos+' ':'')+(w.meaning||''),shLast.ref,{quiet:true}))n++});toast(`已加入 ${n} 張卡片`)}});
+
+/* ---------- 💬 教練 / 🎭 情境模擬 ---------- */
+let coachMode='coach',simOn=false,hist=[],lastPhrases=[];
+const PRESETS=['✈️ 機場入境海關','💼 工作面試','🏠 租房看屋','☕ 咖啡廳點餐','🏥 看醫生','🛍️ 退換貨客訴'];
+const ERR_TYPES='文法|時態|用字|介系詞|冠詞|語序|拼字|不自然';
+$('#chips').innerHTML=PRESETS.map(p=>`<button class="chip" data-sc="${esc(p)}">${esc(p)}</button>`).join('');
+function bub(c,h){const b=$('#chat'),d=document.createElement('div');d.className='msg '+c;d.innerHTML=h;b.appendChild(d);b.scrollTop=b.scrollHeight}
+function resetChat(){$('#chat').innerHTML='';hist=[];simOn=false;
+  bub('a',coachMode==='sim'?'選好情境後按「▶ 開始情境」。過程中我不會打斷你，結束後給你完整報告。卡住時可按「💡 我卡住了」。':'用目標語言輸入或說出你想說的話，我會回應並指出更道地的講法，錯誤會自動記入錯題本。')}
+function setMode(m){const ch=m!==coachMode;coachMode=m;$('#md-coach').classList.toggle('pr',m==='coach');$('#md-sim').classList.toggle('pr',m==='sim');$('#simbar').style.display=m==='sim'?'flex':'none';if(ch)resetChat()}
+$('#md-coach').onclick=()=>setMode('coach');$('#md-sim').onclick=()=>setMode('sim');
+$('#chips').onclick=e=>{const b=e.target.closest('[data-sc]');if(!b)return;$('#scn').value=b.dataset.sc.replace(/^\S+\s/,'');coachMode='';setMode('sim')};
+$('#btn-clr').onclick=resetChat;
+const hText=()=>hist.slice(-12).map(x=>(x.r==='u'?'學生：':'對方：')+x.t).join('\n');
+const ul=(t,a)=>(a&&a.length)?`<div class="fb"><b>${t}</b><br>${a.map(x=>'・'+esc(x)).join('<br>')}</div>`:'';
+function logErrs(arr,src){(arr||[]).forEach(e=>{if(e&&(e.original||e.better))D.ev.push({t:Date.now(),k:'err',lang:S.lang,type:e.type||'其他',original:e.original||'',better:e.better||'',note:e.note||'',src})})}
+async function send(){
+  const i=$('#ci'),t=i.value.trim();if(!t)return;
+  if(coachMode==='sim'&&!simOn)return toast('請先按「▶ 開始情境」');
+  bub('u',esc(t));i.value='';hist.push({r:'u',t});
+  D.ev.push({t:Date.now(),k:coachMode==='sim'?'sim':'chat',lang:S.lang});touch(.3);
+  const scn=$('#scn').value;
+  if(coachMode==='sim'){
+    const r=await gem([{text:`你正在進行角色扮演情境「${scn}」，你扮演該情境中的對方（目標語言 ${LNAME[S.lang]||S.lang}；請用適合學習者程度 CEFR ${LVTXT()} 的簡單詞彙與短句）。規則：完全保持角色、只用目標語言、每次 1-2 句、自然推進情境、不要糾正或評論學生的錯誤、不要翻譯。對話：\n${hText()}\n只回 JSON：{"reply":"你的下一句台詞"}`}],{json:true});
+    if(r===null)return;const d=pj(r)||{reply:r};hist.push({r:'a',t:d.reply});
+    bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button>`);speak(d.reply);return}
+  const r=await gem([{text:`你是「${scn}」場景裡友善的母語夥伴，同時是語言教練（目標語言 ${LNAME[S.lang]||S.lang}；學習者程度 CEFR ${LVTXT()}）。回覆用適合該程度的簡單詞彙與短句，語氣自然像朋友，並在結尾帶一個問題延續對話。學生的句子可能來自語音辨識或手機輸入，請忽略大小寫、標點與小拼字問題，只指出真正影響表達的文法、用字或不自然之處，最多 2 項，不要吹毛求疵。對話紀錄：\n${hText()}\n只回 JSON：{"reply":"用目標語言自然接話1-2句","correction":"繁體中文 60 字內：先肯定，再給學生最後一句更自然的說法（附外文）；全對則肯定並補一個進階用法","errors":[{"type":"${ERR_TYPES} 擇一","original":"學生原句中錯的片段","better":"更道地說法","note":"繁體中文一句話原因"}],"keyPhrase":"值得背的外文片語","keyMeaning":"繁體中文解釋"}。沒有錯誤時 errors 給空陣列。`}],{json:true});
+  if(r===null)return;
+  const d=pj(r);if(!d||!d.reply){bub('a',esc(r));return}
+  hist.push({r:'a',t:d.reply});logErrs(d.errors,'chat');if((d.errors||[]).length)touch(1);
+  bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button><div class="fb">💡 ${esc(d.correction)}</div>${(d.errors||[]).length?`<div class="fb">📒 已記入錯題本：${d.errors.map(e=>esc(e.original)+' → '+esc(e.better)).join('；')}</div>`:''}${d.keyPhrase?`<div class="fb"><b>${esc(d.keyPhrase)}</b>｜${esc(d.keyMeaning)} <button data-kp="${esc(d.keyPhrase)}" data-km="${esc(d.keyMeaning)}" data-ke="${esc(d.reply)}" style="padding:2px 8px">＋入庫</button></div>`:''}`);
+  speak(d.reply)}
+$('#btn-send').onclick=send;$('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
+let micOn=false;
+$('#btn-mic').onclick=()=>{if(micOn){try{rec&&rec.stop()}catch(e){}return}
+  const ok=startRec({onPartial:t=>$('#ci').value=t,onEnd:(t,err)=>{micOn=false;$('#btn-mic').textContent='🎤';if(err&&!t)return recErr(err);if(t)$('#ci').value=t}});
+  if(ok){micOn=true;$('#btn-mic').textContent='⏹'}};
+$('#sim-start').onclick=async()=>{
+  hist=[];$('#chat').innerHTML='';simOn=true;
+  const r=await gem([{text:`你正在進行角色扮演情境「${$('#scn').value}」，你扮演該情境中的對方（目標語言 ${LNAME[S.lang]||S.lang}；請用適合學習者程度 CEFR ${LVTXT()} 的簡單詞彙與短句）。請自然地說出開場第一句台詞（1-2 句，不要翻譯）。只回 JSON：{"reply":"台詞"}`}],{json:true});
+  if(r===null){simOn=false;return}const d=pj(r)||{reply:r};hist.push({r:'a',t:d.reply});
+  bub('a',`${esc(d.reply)} <button data-say="${esc(d.reply)}" style="padding:2px 8px">🔊</button>`);speak(d.reply)};
+$('#sim-hint').onclick=async()=>{
+  if(!simOn)return toast('請先開始情境');
+  const r=await gem([{text:`情境「${$('#scn').value}」，目標語言 ${S.lang}。對話：\n${hText()}\n請給學生 3 個可以接下去的回答（由簡單到進階）。只回 JSON：{"options":[{"text":"外文","zh":"繁體中文意思"}]}`}],{json:true});
+  const d=pj(r);if(!d||!d.options)return toast('取得失敗，請再試一次');
+  bub('a','💡 可以這樣說：'+d.options.map(o=>`<div class="fb"><b>${esc(o.text)}</b><br><span class="mu">${esc(o.zh)}</span> <button data-fill="${esc(o.text)}" style="padding:2px 8px">用這句</button></div>`).join(''))};
+$('#sim-end').onclick=async()=>{
+  if(!simOn||hist.filter(x=>x.r==='u').length<2)return toast('至少說兩句話再結束');
+  bub('a','⏳ 正在產生情境報告…');
+  const full=hist.slice(-30).map(x=>(x.r==='u'?'學生：':'對方：')+x.t).join('\n');
+  const r=await gem([{text:`你是語言教練。學生在情境「${$('#scn').value}」（目標語言 ${S.lang}）中進行了以下角色扮演對話，請給完整評估。\n對話：\n${full}\n只回 JSON：{"score":0到100的整數,"summary":"繁體中文 2-3 句總評","goods":["做得好的地方（繁中）"],"errors":[{"type":"${ERR_TYPES} 擇一","original":"學生原話中的錯誤片段","better":"更道地說法","note":"繁中原因"}],"phrases":[{"phrase":"值得學的外文片語","meaning":"繁中解釋"}],"next":"下次練習建議（繁中一句）"}`}],{json:true});
+  const d=pj(r);if(!d)return toast('報告產生失敗，請再按一次');
+  simOn=false;logErrs(d.errors,'sim');D.ev.push({t:Date.now(),k:'simdone',lang:S.lang,score:+d.score||0});touch(1);
+  lastPhrases=(d.phrases||[]).filter(p=>p&&p.phrase);
+  bub('a',`<b>🏁 情境報告｜${esc(d.score)} 分</b><div class="fb">${esc(d.summary)}</div>${ul('👍 做得好',d.goods)}${ul('❌ 錯誤（已記入錯題本）',(d.errors||[]).map(e=>`${e.original} → ${e.better}（${e.note||''}）`))}${ul('📚 值得學的說法',lastPhrases.map(p=>`${p.phrase}：${p.meaning}`))}${d.next?`<div class="fb">🎯 ${esc(d.next)}</div>`:''}${lastPhrases.length?'<div class="fb"><button data-allph="1" class="pr">＋ 全部入庫</button></div>':''}`)};
+$('#chat').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.say)speak(t.dataset.say);
+  if(t.dataset.fill){$('#ci').value=t.dataset.fill;$('#ci').focus()}
+  if(t.dataset.kp){addCard(t.dataset.kp,t.dataset.km,t.dataset.ke);t.disabled=true}
+  if(t.dataset.allph){let n=0;lastPhrases.forEach(p=>{if(addCard(p.phrase,p.meaning,'',{quiet:true}))n++});toast(`已加入 ${n} 張`);t.disabled=true}});
+
+/* ---------- 🧠 Anki 複習 ---------- */
+function nextCard(){counts();const due=cards.filter(c=>c.due<=Date.now()).sort((a,b)=>a.due-b.due);$('#prog').textContent=`待複習 ${due.length} 張`;
+  $('#rate').style.display='none';
+  if(!due.length){cardNow=null;$('#card').innerHTML='<p class="mu">🎉 今天複習完成！</p>';$('#btn-show').style.display='none';return}
+  cardNow=due[0];$('#btn-show').style.display='';
+  const L=cardNow.lang||'en-US';
+  if($('#dict').checked){$('#card').innerHTML='<button class="pr" id="rp">🔊 播放</button><input id="dq" placeholder="輸入你聽到的內容" style="text-align:center">';$('#rp').onclick=()=>speak(cardNow.word,L)}
+  else if($('#clz').checked&&cardNow.cloze){$('#card').innerHTML=`<div style="font-size:20px;line-height:1.7">${esc(cardNow.cloze)}</div><div class="mu">${esc(cardNow.exampleZh||'想想看空格該填什麼')}</div>`}
+  else{$('#card').innerHTML=`<h2>${esc(cardNow.word)}</h2><button id="rp">🔊</button>`;$('#rp').onclick=()=>speak(cardNow.word,L)}}
+function reveal(){if(!cardNow||$('#rate').style.display==='grid')return;const c=cardNow,L=c.lang||'en-US';
+  const dq=$('#dq')?.value.trim();const chk=dq?(dq.toLowerCase()===c.word.toLowerCase()?'✅ 正確<br>':'❌ 你輸入：'+esc(dq)+'<br>'):'';
+  $('#card').innerHTML=`${chk}<h2>${esc(c.word)}</h2><div>${esc(c.meaning)}</div><p class="mu"><i>${esc(c.example)}</i></p>${c.exampleZh?`<p class="mu">${esc(c.exampleZh)}</p>`:''}<button id="rp">🔊 例句</button>`;
+  $('#rp').onclick=()=>speak(c.example||c.word,L);
+  const g=c.reps===0?1:Math.max(1,Math.round(c.interval*c.ease));$('#lg').textContent=g+' 天';$('#le').textContent=Math.max(4,Math.round(g*1.3*(c.reps?1:3)))+' 天';
+  $('#btn-show').style.display='none';$('#rate').style.display='grid'}
+function rate(q){const c=cardNow,D1=864e5;if(!c)return;
+  if(q===1){c.reps=0;c.interval=0;c.due=Date.now()+6e4}
+  else if(q===2){c.interval=Math.max(1,c.interval*1.2);c.ease=Math.max(1.3,c.ease-.15);c.due=Date.now()+12*36e5}
+  else{c.interval=c.reps===0?(q===4?4:1):c.reps===1?(q===4?7:3):Math.round(c.interval*c.ease*(q===4?1.3:1));c.reps++;if(q===4)c.ease+=.15;c.due=Date.now()+c.interval*D1}
+  D.revs.push({t:Date.now(),q,lang:c.lang||'en-US'});touch(.2);sv();nextCard()}
+$('#btn-show').onclick=reveal;$$('#rate button').forEach(b=>b.onclick=()=>rate(+b.dataset.q));$('#dict').onchange=nextCard;$('#clz').onchange=nextCard;
+document.addEventListener('keydown',e=>{if(!$('#v-anki').classList.contains('on')||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();reveal()}else if('1234'.includes(e.key)&&$('#rate').style.display==='grid')rate(+e.key)});
+
+/* ---------- 🏭 卡片工廠 ---------- */
+let faItems=[];
+const levels=()=>S.lang.startsWith('ja')?['N5','N4','N3','N2','N1']:['A2','B1','B2','C1'];
+function fillLevels(){const s=$('#fa-level');s.innerHTML=levels().map(l=>`<option>${l}</option>`).join('');s.selectedIndex=1}
+$('#fa-use').onclick=()=>{$('#fa-text').value=S.article};
+$('#fa-go').onclick=async()=>{
+  const txt=$('#fa-text').value.trim();if(txt.length<30)return toast('內容太短，請貼上一段文章');
+  const out=$('#fa-out');out.style.display='block';out.innerHTML='<p class="mu">⏳ AI 挑字中…</p>';$('#fa-add').style.display='none';
+  const r=await gem([{text:`你是語言教學專家。目標語言 ${S.lang}。學習者程度 ${$('#fa-level').value}。請從下列文本挑出 ${$('#fa-n').value} 個此程度學習者可能不熟、最值得學的單字/片語/搭配詞（排除太簡單的字與專有名詞），使用辭書形。只回 JSON 陣列：[{"word":"辭書形","pos":"詞性","meaning":"此語境的繁體中文釋義","sentence":"文本中包含該字的原句（逐字照抄）","sentenceZh":"該句繁體中文翻譯","cloze":"把 sentence 中該字（含變化形）換成 ____ 的句子"}]\n\n文本：\n"""${txt.slice(0,6000)}"""`}],{json:true});
+  const arr=pj(r);
+  if(!Array.isArray(arr)||!arr.length){out.innerHTML='<p class="mu">產生失敗，請再試一次（或縮短內容）。</p>';return}
+  faItems=arr.filter(x=>x&&x.word);
+  out.innerHTML=faItems.map((x,i)=>{const dup=cards.some(c=>c.word.toLowerCase()===String(x.word).toLowerCase()&&(c.lang||'en-US')===S.lang);
+    return `<label class="item" style="align-items:flex-start"><input type="checkbox" data-fi="${i}" style="width:auto;margin-top:4px" ${dup?'':'checked'}><div style="flex:1"><b>${esc(x.word)}</b> <span class="mu">${esc(x.pos)}</span>${dup?' <span class="badge">已有</span>':''}<div>${esc(x.meaning)}</div><div class="mu"><i>${esc(x.sentence)}</i></div></div></label>`}).join('');
+  $('#fa-add').style.display=''};
+$('#fa-add').onclick=()=>{let n=0;
+  $$('#fa-out [data-fi]:checked').forEach(cb=>{const x=faItems[+cb.dataset.fi];
+    const cl=mkCloze(x.sentence||'',x.word,S.lang)||(/____/.test(x.cloze||'')?x.cloze:'');
+    if(addCard(x.word,(x.pos?x.pos+' ':'')+x.meaning,x.sentence||'',{exampleZh:x.sentenceZh,cloze:cl,quiet:true}))n++});
+  toast(`已加入 ${n} 張卡片`);$('#fa-out').innerHTML='<p class="mu">✅ 完成。可到「複習」開始，或匯出到 Anki。</p>';$('#fa-add').style.display='none'};
+
+/* ---------- Anki 匯出 ---------- */
+async function shareOrDownload(name,text){
+  const file=new File([text],name,{type:'text/plain'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},1500)}
+$$('[data-exp]').forEach(b=>b.onclick=()=>{
+  if(!cards.length)return toast('還沒有卡片');
+  if(b.dataset.exp==='basic'){shareOrDownload('LinguaVault-basic.txt',ankiBasic(cards));toast('Anki：檔案 → 匯入，選此 .txt')}
+  else{const r=ankiCloze(cards);if(!r.count)return toast('沒有含例句的卡片可做填空');shareOrDownload('LinguaVault-cloze.txt',r.text);toast(`填空卡 ${r.count} 張，匯入時選 Cloze`)}});
+
+/* ---------- 📒 錯題本 ---------- */
+let erList=[];
+const erOf=()=>D.ev.filter(e=>e.k==='err'&&(e.lang||'en-US')===S.lang).sort((a,b)=>b.t-a.t);
+function typeCounts(E){const m={};E.forEach(e=>m[e.type||'其他']=(m[e.type||'其他']||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function renderErrs(){
+  erList=erOf();const tc=typeCounts(erList),max=tc.length?tc[0][1]:1;
+  $('#er-sum').textContent=`（${LN[S.lang]}，共 ${erList.length} 筆）`;
+  $('#er-bars').innerHTML=tc.length?tc.map(([t,n])=>`<div class="row" style="flex-wrap:nowrap;margin:4px 0"><span style="width:64px;font-size:13px">${esc(t)}</span><div class="pg" style="flex:1;margin:0"><i style="width:${Math.round(n/max*100)}%;background:var(--wa)"></i></div><span class="mu" style="width:24px;text-align:right">${n}</span></div>`).join(''):'<p class="mu">還沒有錯誤紀錄。到「對話」練習後，AI 抓到的錯誤會自動出現在這裡。</p>';
+  $('#er-list').innerHTML=erList.slice(0,60).map((e,i)=>`<div class="item"><div><span class="badge">${esc(e.type)}</span> <span class="mu" style="text-decoration:line-through">${esc(e.original)}</span><div>✅ ${esc(e.better)}</div><div class="mu">${esc(e.note)}・${new Date(e.t).toLocaleDateString()}</div></div><button data-ecard="${i}">＋卡</button></div>`).join('')||'<p class="mu">尚無錯題</p>'}
+$('#er-list').addEventListener('click',e=>{const i=e.target.dataset.ecard;if(i===undefined)return;const x=erList[+i];if(x&&addCard(x.better,`${x.note||''}（原：${x.original}）`,'',{}))e.target.disabled=true});
+const errBrief=()=>JSON.stringify(erList.slice(0,40).map(e=>({type:e.type,original:e.original,better:e.better,note:e.note})));
+$('#er-report').onclick=async()=>{
+  erList=erOf();if(erList.length<3)return toast('錯題太少（至少 3 筆），先去對話練習吧');
+  const box=$('#er-ai');box.innerHTML='<div class="box mu">⏳ 分析中…</div>';
+  const r=await gem([{text:`你是語言教練。以下是學習者（目標語言 ${S.lang}）最近的錯誤紀錄 JSON：${errBrief()}\n請用繁體中文產出弱點報告（300 字內）：1. 最需要改善的 3 個弱點與原因 2. 每個弱點一條記憶口訣或規則 3. 本週練習建議。用 **粗體** 標示重點。`}]);
+  box.innerHTML=r?`<div class="box" style="line-height:1.8">${md(r)}</div>`:'<div class="box mu">取得失敗，請再試一次</div>'};
+$('#er-quiz').onclick=async()=>{
+  erList=erOf();if(erList.length<3)return toast('錯題太少（至少 3 筆），先去對話練習吧');
+  const box=$('#er-ai');box.innerHTML='<div class="box mu">⏳ 出題中…</div>';
+  const r=await gem([{text:`你是語言教練。目標語言 ${S.lang}。依據學習者的錯誤紀錄 JSON：${errBrief()}\n針對他最常犯的錯誤類型出 6 題填空題（每題一句外文，把考點換成 ____，不要與原錯句完全相同）。只回 JSON：{"questions":[{"q":"含 ____ 的外文句子","answer":"標準答案","hint":"繁中提示","why":"繁中解釋為何這樣用"}]}`}],{json:true});
+  const d=pj(r);if(!d||!Array.isArray(d.questions)||!d.questions.length){box.innerHTML='<div class="box mu">出題失敗，請再試一次</div>';return}
+  const qs=d.questions;
+  box.innerHTML=`<div class="box"><b>📝 弱點練習</b>${qs.map((q,i)=>`<div class="qrow"><div>${i+1}. ${esc(q.q)}</div><div class="mu">提示：${esc(q.hint)}</div><input data-qa="${i}" placeholder="你的答案"><div data-qr="${i}"></div></div>`).join('')}<button class="pr" id="qs-go" style="width:100%;margin-top:10px">交卷</button><div id="qs-sc" style="margin-top:8px"></div></div>`;
+  $('#qs-go').onclick=()=>{let ok=0;const nz=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}\s']/gu,'').replace(/\s+/g,' ').trim();
+    qs.forEach((q,i)=>{const v=$(`[data-qa="${i}"]`).value,good=nz(v)===nz(q.answer);if(good)ok++;
+      $(`[data-qr="${i}"]`).innerHTML=`<div class="${good?'okw':'badw'}">${good?'✅ 正確':'❌ 答案：'+esc(q.answer)}</div><div class="mu">${esc(q.why)}</div>`});
+    $('#qs-sc').textContent=`得分：${ok} / ${qs.length}`;D.ev.push({t:Date.now(),k:'quiz',lang:S.lang,score:Math.round(ok/qs.length*100)});touch(1)}};
+
+/* ---------- 🎯 今日課表 ---------- */
+function renderToday(){
+  const now=new Date(),date=ymd(now),ml=mainLangOf(now),lang=S.lang;
+  const due=cards.filter(c=>c.due<=Date.now()).length,key=date+lang;
+  const T=todayProgress(D.ev,D.revs,date,lang,{dueNow:due,goal:Math.min(S.goal||20,20),tick:(S.tick&&S.tick[key])||{}});
+  const done=T.filter(t=>t.done).length,left=T.filter(t=>!t.done).reduce((a,t)=>a+t.min,0),streak=streakOf(actMap(D.ev,D.revs)),pct=Math.round(done/T.length*100);
+  let head='';
+  if(ml===null)head=`<div class="box"><b>🗓 週日・回顧日</b><p class="mu" style="margin-top:4px;line-height:1.7">不安排新內容。到「更多 → 數據」看這週的弱點，做一次弱點報告，再把到期卡片清掉。想練的話，下面的課表照樣可用。</p></div>`;
+  else if(ml!==lang)head=`<div class="box row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>今天建議主攻 ${LN[ml]}</b><div class="mu" style="margin-top:2px">英文與德文輪流，一次專心一種。</div></div><button class="pr" data-sw="${ml}">切換</button></div>`;
+  $('#today').innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+  <div class="box hero"><div class="ring" style="--v:${pct}"><b>${done}/${T.length}</b></div><div><h2>${done===T.length?'今天完成了 🎉':'今天的學習'}</h2><div class="mu" style="margin-top:6px;line-height:1.7">${LN[lang]}${left?` · 還需約 ${left} 分鐘`:''}<br>🔥 連續 ${streak} 天</div></div></div>
+  ${head}
+  ${T.map(t=>`<div class="task ${t.done?'done':''}"><div class="ico">${t.done?'✓':t.icon}</div><div class="tb"><b>${t.title}</b><span class="mu">${t.min} 分鐘${t.manual?'':' · '+t.cur+'/'+t.need+t.unit}</span><span class="mu">${t.desc}</span></div><div class="acts">${t.manual?`<button data-tick="listen">${t.done?'取消':'完成'}</button>`:''}<button class="pr" data-go="${t.tab}">${t.done?'再練':'開始'}</button></div></div>`).join('')}
+  <details class="box"><summary>為什麼這樣排</summary><div class="mu" style="margin-top:8px;line-height:1.8">・<b>每天 30 分鐘</b>比週末一次三小時有效，間隔複習靠的是頻率。<br>・<b>影子跟讀</b>同時練聽力、發音和語感，是 A2→B1 口說進步最快的方法之一。<br>・<b>聽力要選「八成聽得懂」</b>的內容，太難學不到，太簡單沒進步。<br>・<b>輸出一定要有人糾錯</b>，所以對話的錯誤會進錯題本，再變成測驗。<br>・單字永遠從<b>你真的遇到的句子</b>裡收，不要背單字表。</div></details></div>`}
+$('#today').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.go)goTab(t.dataset.go);
+  if(t.dataset.sw){$('#lang').value=t.dataset.sw;$('#lang').onchange({target:{value:t.dataset.sw}});renderToday()}
+  if(t.dataset.tick){const k=ymd()+S.lang;S.tick=S.tick||{};S.tick[k]=S.tick[k]||{};S.tick[k][t.dataset.tick]=!S.tick[k][t.dataset.tick];sv();renderToday()}});
+
+/* ---------- 🎙 Spotify Podcast 連動（PKCE，純網頁） ---------- */
+const POD=ld('lv_pod',{});
+function podSave(){try{Object.keys(POD).filter(k=>!(POD[k].lines&&POD[k].lines.length)&&k!==S.spEp).forEach(k=>delete POD[k]);
+  Object.keys(POD).sort((a,b)=>(POD[b].saved||0)-(POD[a].saved||0)).slice(8).forEach(k=>{if(k!==S.spEp)delete POD[k]});
+  localStorage.setItem('lv_pod',JSON.stringify(POD))}catch(e){}}
+const SP_SCOPE='user-read-playback-state user-modify-playback-state';
+const spRedirect=()=>location.origin+location.pathname;
+const spOK=()=>!!(S.sp&&(S.sp.access||S.sp.refresh));
+const secureOK=()=>/^https:/.test(location.href)||/^http:\/\/(127\.0\.0\.1|\[::1\])/.test(location.href);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function rndStr(n){const cs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~',a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>cs[x%cs.length]).join('')}
+async function spLogin(){
+  const cid=(($('#sp-cid')||{}).value||(S.sp&&S.sp.cid)||'').trim();if(!cid)return toast('請先貼上 Client ID');
+  if(!secureOK())return toast('Spotify 只接受 https 網址，請從 GitHub Pages 的網址開啟');
+  const ver=rndStr(96),st=rndStr(16),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  try{localStorage.setItem('lv_sp_ver',ver);localStorage.setItem('lv_sp_st',st)}catch(e){return toast('瀏覽器不允許儲存資料，無法授權')}
+  S.sp=Object.assign({},S.sp,{cid});sv();
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:spRedirect(),code_challenge_method:'S256',code_challenge:ch,state:st,scope:SP_SCOPE})}
+async function spCallback(){
+  const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return false;
+  let st=null,ver=null;try{st=localStorage.getItem('lv_sp_st');ver=localStorage.getItem('lv_sp_ver')}catch(e){}
+  try{history.replaceState({},'',location.pathname)}catch(e){}
+  if(q.get('error')){toast('Spotify 授權未完成：'+q.get('error'));return true}
+  if(!st||q.get('state')!==st||!ver||!S.sp||!S.sp.cid){toast('授權狀態不符，請重新連結');return true}
+  try{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code:q.get('code'),redirect_uri:spRedirect(),client_id:S.sp.cid,code_verifier:ver})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.error||('HTTP '+r.status));
+    S.sp=Object.assign(S.sp,{access:d.access_token,refresh:d.refresh_token||S.sp.refresh,exp:Date.now()+d.expires_in*1000-60000});sv();
+    try{localStorage.removeItem('lv_sp_ver');localStorage.removeItem('lv_sp_st')}catch(e){}toast('✅ 已連結 Spotify')}
+  catch(e){toast('Spotify 連結失敗：'+String(e.message).slice(0,60))}
+  return true}
+async function spToken(){const t=S.sp;if(!t)return null;if(t.access&&Date.now()<(t.exp||0))return t.access;if(!t.refresh)return null;
+  try{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:t.refresh,client_id:t.cid})});
+    const d=await r.json();
+    if(!r.ok){if(r.status===400||r.status===401){S.sp={cid:t.cid};sv();toast('Spotify 授權已失效，請重新連結')}return null}
+    S.sp.access=d.access_token;S.sp.exp=Date.now()+d.expires_in*1000-60000;if(d.refresh_token)S.sp.refresh=d.refresh_token;sv();return S.sp.access}
+  catch(e){return null}}
+let spState=null,spBackoff=0,spBusy=false;
+async function spFetch(){
+  if(spBusy||Date.now()<spBackoff)return;spBusy=true;
+  try{const tk=await spToken();if(!tk){updatePodNow();spBarUpdate();return}
+    const r=await fetch('https://api.spotify.com/v1/me/player?additional_types=episode',{headers:{Authorization:'Bearer '+tk}});
+    if(r.status===204){spState={none:true,at:Date.now()};onSpState();return}
+    if(r.status===401){S.sp.access=null;S.sp.exp=0;sv();return}
+    if(r.status===429){spBackoff=Date.now()+(parseInt(r.headers.get('Retry-After'),10)||5)*1000;return}
+    if(!r.ok){toast('Spotify 讀取失敗（'+r.status+'）');return}
+    const d=await r.json(),it=d.item||null;
+    spState={at:Date.now(),playing:!!d.is_playing,pos:d.progress_ms||0,type:d.currently_playing_type||(it&&it.type)||'unknown',id:it&&it.id,name:it&&it.name,show:(it&&((it.show&&it.show.name)||(it.artists&&it.artists[0]&&it.artists[0].name)))||'',dur:(it&&it.duration_ms)||0};
+    onSpState()}
+  catch(e){}finally{spBusy=false}}
+function onSpState(){const s=spState;
+  if(s&&!s.none&&s.type==='episode'&&s.id){
+    if(S.spEp!==s.id){S.spEp=s.id;sv();const e=POD[s.id]=POD[s.id]||{off:0};e.name=s.name;e.show=s.show;e.saved=Date.now();podSave();
+      if(e.lines&&e.lines.length){loadPodTranscript(s.id);toast('🎙 已載入這一集的逐字稿')}
+      if($('#v-pod').classList.contains('on'))renderPod()}
+    else if(POD[s.id]&&POD[s.id].lines&&POD[s.id].lines.length&&S.spLoaded!==s.id&&!(podBind&&podBind.id===s.id&&S.src==='yt'))loadPodTranscript(s.id)}
+  updatePodNow();spBarUpdate()}
+function spTime(){const s=spState;if(!s||s.id!==S.spEp)return null;const e=POD[S.spEp];return spPosSec(s,Date.now(),(e&&e.off)||0)}
+function spNowText(){
+  if(!spOK())return '尚未連結 Spotify';const s=spState;if(!s)return '讀取播放狀態中…';
+  if(s.none)return '目前沒有播放中的內容。在 Spotify（手機或電腦都可以）按播放，這裡就會出現。';
+  if(s.type==='ad')return '🔇 廣告中（結束後字幕會自動接上）';
+  if(s.type!=='episode')return '正在播的是音樂或其他內容，請改播一集 Podcast。';
+  const pos=Math.min(s.dur||1e12,s.pos+(s.playing?Date.now()-s.at:0))/1000;
+  return `${s.show?s.show+' — ':''}${s.name} ${s.playing?'▶':'⏸'} ${fmtTime(pos)} / ${fmtTime((s.dur||0)/1000)}`}
+function updatePodNow(){const el=$('#pod-now');if(el)el.textContent=spNowText();const o=$('#pod-off');if(o){const e=POD[S.spEp];o.textContent=(((e&&e.off)||0)>0?'+':'')+((e&&e.off)||0).toFixed(1)+' 秒'}}
+function spBarUpdate(){const b=$('#sp-bar');if(!b)return;const on=S.src==='sp';b.style.display=on?'flex':'none';
+  if(on){const e=POD[S.spEp],o=(e&&e.off)||0;$('#sp-now').textContent='🎙 '+spNowText()+(spState&&spState.type==='episode'&&S.spLoaded!==S.spEp?' ⚠️ 這集還沒有逐字稿（到「播客」頁新增）':'')+'｜偏移 '+(o>0?'+':'')+o.toFixed(1)+'s'}}
+function loadPodTranscript(id){const e=POD[id];if(!e||!e.lines||!e.lines.length)return false;
+  try{ytp&&ytp.pauseVideo&&ytp.pauseVideo()}catch(x){}ytp=null;$('#yt').style.display='none';
+  txLines=e.lines;S.tx=e.lines;S.article=e.lines.map(l=>l.text).join('\n');S.vid=null;S.src='sp';S.spLoaded=id;shI=0;sv();renderReader();spBarUpdate();return true}
+function podFromYT(lines){const id=podBind.id,e=POD[id]=POD[id]||{off:0};e.lines=lines;e.saved=Date.now();podSave();
+  if(id===S.spEp){const rd=$('#reader'),st=rd.scrollTop;loadPodTranscript(id);rd.scrollTop=st}}
+async function spSeek(sec){const tk=await spToken();if(!tk)return toast('Spotify 尚未連結');
+  const pos=Math.max(0,Math.round((sec-(((POD[S.spEp]||{}).off)||0))*1000));
+  try{const r=await fetch('https://api.spotify.com/v1/me/player/seek?position_ms='+pos,{method:'PUT',headers:{Authorization:'Bearer '+tk}});
+    if(r.status===204||r.status===200){if(spState){spState.pos=pos;spState.at=Date.now()}toast('已跳轉')}
+    else if(r.status===403)toast('從這裡跳轉需要 Spotify Premium，請在 Spotify 裡拖動進度條');
+    else if(r.status===404)toast('找不到播放裝置，先在 Spotify 按播放');
+    else toast('跳轉失敗（'+r.status+'）')}catch(e){toast('跳轉失敗：網路問題')}}
+function renderPod(){
+  const el=$('#pod');
+  if(!spOK()){
+    el.innerHTML=`<div class="box" style="line-height:1.8"><b>🎙 連動 Spotify Podcast</b>
+    <p class="mu">你照常在 Spotify 收聽，LinguaVault 會知道播到哪，字幕自動跟著跑，可以點字查詢、跟讀、製卡。</p>
+    ${secureOK()?'':'<p class="badw">目前不是 https 網址，Spotify 不會接受。請從 GitHub Pages 的網址開啟。</p>'}
+    <ol class="mu" style="padding-left:18px;line-height:1.9"><li>到 developer.spotify.com/dashboard 登入，按 Create app（名稱隨意）。</li>
+    <li>Redirect URI 貼上這一行，按 Add、Save：<br><code style="word-break:break-all;color:var(--pr)">${esc(spRedirect())}</code> <button class="chip" data-cp="1">複製</button></li>
+    <li>API 選項勾選 Web API。</li><li>把 Client ID 貼在下面。</li></ol>
+    <input id="sp-cid" placeholder="Client ID" value="${esc((S.sp&&S.sp.cid)||'')}">
+    <button class="pr" id="sp-login" style="width:100%;margin-top:8px;padding:12px">連結 Spotify</button>
+    <p class="mu" style="margin-top:6px">只會要求「讀取播放狀態」和「控制播放進度」。授權時若顯示沒有權限，到該 App 的 User Management 把自己的 Spotify 帳號加進去。這個功能請自己使用就好，不要公開分享。</p></div>`;return}
+  const id=S.spEp,e=id&&POD[id],has=!!(e&&e.lines&&e.lines.length);
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
+  <div class="box"><b>🎙 目前播放</b><div id="pod-now" class="mu" style="margin-top:4px;line-height:1.7"></div>
+    <div class="mu" style="margin-top:6px">${has?`✅ 這集已有逐字稿（${e.lines.length} 行），會自動同步到「閱讀」頁`:'這集還沒有逐字稿，用下面其中一種方式加上'}</div>
+    ${has?'<div class="row" style="margin-top:8px"><button class="pr" data-pgo="1">前往閱讀</button><button data-pdel="1">刪除這集逐字稿</button></div>':''}</div>
+  <div class="box"><b>① 貼上帶時間的逐字稿</b><p class="mu" style="margin:4px 0;line-height:1.6">節目官網或逐字稿網站常有。每段前面要有時間，例如 <code>0:04 文字</code> 或 <code>[00:04] 文字</code>。</p>
+    <textarea id="pod-tx" rows="4" placeholder="貼上逐字稿…"></textarea><button class="pr" id="pod-save" style="width:100%;margin-top:6px">儲存並同步這一集</button></div>
+  <div class="box"><b>② 這集也有 YouTube 影片版？用 AI 聽寫</b><p class="mu" style="margin:4px 0;line-height:1.6">很多 Podcast 同時在 YouTube。貼上影片網址，AI 會分段聽寫並帶時間，綁到你正在聽的這一集。兩邊的片頭或廣告長度可能不同，用下面的對時微調。</p>
+    <input id="pod-yt" placeholder="YouTube 網址"><button class="pr" id="pod-ytgo" style="width:100%;margin-top:6px">🤖 用 YouTube 聽寫並綁定</button>
+    <div id="pod-prog" class="mu" style="margin-top:4px"></div><div id="pod-msg" class="mu" style="line-height:1.7"></div></div>
+  <div class="box"><b>⏱ 字幕對時</b><div class="mu" style="margin:4px 0;line-height:1.6">目前偏移：<b id="pod-off"></b>。字幕比聲音慢就按「偏慢」，比聲音快就按「偏快」。</div>
+    <div class="row"><button data-poff="-1">偏快 −1s</button><button data-poff="-0.3">−0.3s</button><button data-poff="0.3">+0.3s</button><button data-poff="1">偏慢 +1s</button></div></div>
+  <div class="row"><button id="sp-out">中斷 Spotify 連結</button></div></div>`;updatePodNow()}
+$('#pod').addEventListener('click',async e=>{const t=e.target,id=S.spEp;
+  if(t.id==='sp-login')spLogin();
+  if(t.dataset.cp){try{await navigator.clipboard.writeText(spRedirect());toast('已複製')}catch(x){toast('請長按網址手動複製')}}
+  if(t.id==='sp-out'){S.sp={cid:S.sp&&S.sp.cid};spState=null;sv();renderPod();spBarUpdate()}
+  if(t.dataset.pgo)goTab('reader');
+  if(t.dataset.pdel&&id&&POD[id]){delete POD[id].lines;podSave();if(S.spLoaded===id){S.spLoaded=null;S.src=null;S.tx=null;txLines=[];renderReader();spBarUpdate()}renderPod()}
+  if(t.id==='pod-save'){if(!id)return toast('先在 Spotify 播放一集，這裡偵測到才能存');
+    const ls=parseTranscript($('#pod-tx').value.trim());
+    if(ls.length<3){$('#pod-msg').innerHTML='❌ 看不出時間點。每段前面要有時間（0:04 或 [00:04]）。沒有時間的逐字稿無法同步，可改用下面的 YouTube 聽寫。';return}
+    const en=POD[id]=POD[id]||{off:0};en.lines=ls;en.saved=Date.now();podSave();loadPodTranscript(id);toast(`✅ 已同步 ${ls.length} 行`);goTab('reader')}
+  if(t.id==='pod-ytgo'){if(!id)return toast('先在 Spotify 播放一集，這裡偵測到才能綁定');
+    const m=$('#pod-yt').value.match(YT_RE);if(!m){$('#pod-msg').textContent='請貼上 YouTube 影片網址';return}
+    if(!S.key)return toast('請先到設定填 Gemini API Key');
+    podBind={id,vid:m[1]};POD[id]=POD[id]||{off:0};$('#pod-msg').textContent='⏳ 準備中，第一段完成後就能開始看…';
+    const ok=await aiTranscribe(m[1],$('#pod-msg'));if(ok){const pm=$('#pod-msg');if(pm)pm.textContent='✅ 第一段完成，其餘段落在背景繼續';goTab('reader')}}});
+document.addEventListener('click',e=>{const t=e.target;if(!t.dataset||t.dataset.poff===undefined)return;const id=S.spEp;if(!id)return toast('還沒偵測到正在播的節目');
+  const en=POD[id]=POD[id]||{};en.off=Math.round(((en.off||0)+parseFloat(t.dataset.poff))*10)/10;en.saved=en.saved||Date.now();podSave();txIdx=-1;updatePodNow();spBarUpdate()});
+setInterval(()=>{if(document.visibilityState==='visible'&&spOK())spFetch()},4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&spOK())spFetch()});
+
+/* ---------- 📊 儀表板 ---------- */
+function renderDash(){
+  const am=actMap(D.ev,D.revs),now=Date.now(),today=ymd();
+  const rev30=D.revs.filter(r=>r.t>now-30*864e5);
+  const ret=rev30.length?Math.round(rev30.filter(r=>r.q>=3).length/rev30.length*100)+'%':'—';
+  const byDay={};D.revs.forEach(r=>{const d=ymd(new Date(r.t));byDay[d]=(byDay[d]||0)+1});
+  const todayRev=byDay[today]||0;
+  const sh7=D.ev.filter(e=>e.k==='shadow'&&e.t>now-7*864e5);
+  const shAvg=sh7.length?Math.round(sh7.reduce((a,e)=>a+e.score,0)/sh7.length)+'%':'—';
+  const goal=S.goal||20,pct=Math.min(100,Math.round(todayRev/goal*100));
+  const st=new Date();st.setDate(st.getDate()-83);st.setDate(st.getDate()-st.getDay());
+  let cells='';for(let d=new Date(st),k=0;k<91;k++,d.setDate(d.getDate()+1)){const s=ymd(d);if(s>today){cells+='<i style="visibility:hidden"></i>';continue}const n=am[s]||0;cells+=`<i class="${n===0?'':n<3?'l1':n<7?'l2':n<15?'l3':'l4'}" title="${s}：${n}"></i>`}
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return{s:ymd(d),n:byDay[ymd(d)]||0,l:d.getDate()}});
+  const mx=Math.max(1,...days.map(x=>x.n));
+  const langs=Object.keys(LN).map(l=>{const cs=cards.filter(c=>(c.lang||'en-US')===l),lr=cs.filter(c=>c.reps>=1).length,mt=cs.filter(c=>c.interval>=21).length,du=cs.filter(c=>c.due<=now).length;
+    return `<div style="padding:8px 0"><div class="row" style="justify-content:space-between"><b>${LN[l]}</b><span class="mu">${cs.length} 張｜已學 ${lr}｜熟練 ${mt}｜待複習 ${du}</span></div><div class="pg"><i style="width:${cs.length?Math.round(lr/cs.length*100):0}%"></i></div></div>`}).join('');
+  const weak=typeCounts(erOf()).slice(0,3).map(([t,n])=>`${esc(t)}×${n}`).join('、');
+  const sims=D.ev.filter(e=>e.k==='simdone'&&(e.lang||'en-US')===S.lang);
+  $('#dash').innerHTML=`<div class="grid2">
+    <div class="tile">🔥 連續天數<b>${streakOf(am)}</b></div>
+    <div class="tile" data-goal="1" style="cursor:pointer">📅 今日複習<b>${todayRev}/${goal}</b><div class="pg"><i style="width:${pct}%"></i></div><span class="mu">點此改目標</span></div>
+    <div class="tile">🎯 30 日保留率<b>${ret}</b></div>
+    <div class="tile">🎤 7 日跟讀均分<b>${shAvg}</b></div>
+    <div class="tile">🗂 卡片總數<b>${cards.length}</b></div>
+    <div class="tile">🎭 完成情境<b>${sims.length}</b>${sims.length?`<span class="mu">最近 ${sims[sims.length-1].score} 分</span>`:''}</div></div>
+  <div class="box" style="margin-top:10px"><b>🗓 近 13 週活躍度</b><div class="heat" style="margin-top:8px">${cells}</div></div>
+  <div class="box" style="margin-top:10px"><b>📈 近 14 天複習量</b><div class="bars" style="margin-top:8px">${days.map(x=>`<div style="height:${Math.round(x.n/mx*100)}%" title="${x.s}：${x.n}"></div>`).join('')}</div><div class="row" style="gap:4px;flex-wrap:nowrap;margin-top:2px">${days.map(x=>`<span class="mu" style="flex:1;text-align:center;font-size:10px">${x.l}</span>`).join('')}</div></div>
+  <div class="box" style="margin-top:10px"><b>🌏 各語言進度</b>${langs}</div>
+  ${weak?`<div class="box" style="margin-top:10px"><b>⚠️ ${LN[S.lang]} 最常錯</b><div style="margin-top:6px">${weak}</div><button id="to-err" style="margin-top:8px">前往錯題本</button></div>`:''}`}
+$('#dash').addEventListener('click',e=>{
+  if(e.target.closest('[data-goal]')){const v=parseInt(prompt('每日複習目標（張）',S.goal||20),10);if(v>0){S.goal=v;sv();renderDash()}}
+  if(e.target.id==='to-err')goTab('errors')});
+
+/* ---------- 單字庫 ---------- */
+function renderDeck(){counts();$('#deck').innerHTML=cards.map(c=>`<div class="item"><div><b>${esc(c.word)}</b> <span class="mu">${esc((c.lang||'en-US').slice(0,2).toUpperCase())}</span><div class="mu">${esc((c.meaning||'').slice(0,70))}</div><div class="mu">下次：${new Date(c.due).toLocaleDateString()}・複習 ${c.reps} 次</div></div>
+  <div class="row" style="flex-wrap:nowrap"><button data-say="${esc(c.word)}" data-l="${esc(c.lang||'en-US')}">🔊</button><button data-del="${c.id}" style="color:var(--da)">✕</button></div></div>`).join('')||'<p class="mu">尚無卡片</p>'}
+$('#deck').addEventListener('click',e=>{const t=e.target;if(t.dataset.say)speak(t.dataset.say,t.dataset.l);if(t.dataset.del){cards=cards.filter(c=>String(c.id)!==t.dataset.del);sv();renderDeck()}});
+
+/* ---------- 設定 ---------- */
+function fillVoices(){const vs=voicesFor(S.lang).sort((a,b)=>VQ(b)-VQ(a)),cur=pickVoice(S.lang),sel=$('#voice');
+  sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}" ${cur&&cur.voiceURI===v.voiceURI?'selected':''}>${esc(v.name)}（${esc(v.lang)}）${VQ(v)>=25?' ⭐':''}</option>`).join(''):'<option>找不到此語言的聲音</option>';
+  $('#rate-in').value=S.rate||.95;
+  $('#voice-tip').textContent=vs.some(v=>VQ(v)>=25)?'⭐ 已偵測到較自然的聲音，並自動優先使用。':'目前只有基本聲音，聽起來會比較機械。到 iPhone「設定 → 輔助使用 → 語音內容 → 聲音」，選語言後下載 Enhanced 或 Premium 版本（例如 Ava、Zoe、Samantha），回來按「重新偵測」。'}
+const SAMPLE={en:'Hello! Nice to meet you. How is your day going so far?',de:'Hallo! Schön, dich kennenzulernen. Wie geht es dir heute?',ja:'こんにちは。お会いできて嬉しいです。'};
+$('#voice').onchange=e=>{S.voices=S.voices||{};S.voices[S.lang.replace('_','-')]=e.target.value;sv();speak(SAMPLE[S.lang.slice(0,2)])};
+$('#rate-in').oninput=e=>{S.rate=+e.target.value;sv()};
+$('#voice-test').onclick=()=>speak(SAMPLE[S.lang.slice(0,2)]);
+$('#voice-refresh').onclick=()=>{try{speechSynthesis.getVoices()}catch(e){}setTimeout(fillVoices,300)};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if($('#m-set').classList.contains('on'))fillVoices()};
+$('#tts-eng').onchange=e=>{S.tts=e.target.value;sv()};
+$('#tts-voice').onchange=e=>{S.gv=e.target.value;sv();if(S.key)speakG(SAMPLE[S.lang.slice(0,2)],S.lang,.95)};
+$('#tts-words').onchange=e=>{S.ttsWords=e.target.checked;sv()};
+$('#tts-test').onclick=()=>{const k=$('#key').value.trim();if(k)S.key=k;if(!S.key)return toast('請先填 Gemini API Key');ttsCool=0;ttsFails=0;speakG(SAMPLE[S.lang.slice(0,2)],S.lang,.95);setTimeout(fillTts,2500)};
+function fillPrefs(){$('#theme-sel').value=S.theme||'light';$('#lvl-sel').value=S.level||'A2–B1'}
+$('#theme-sel').onchange=e=>{S.theme=e.target.value;sv();applyTheme()};
+$('#lvl-sel').onchange=e=>{S.level=e.target.value;sv()};
+$('#btn-set').onclick=async()=>{fillVoices();fillTts();fillPrefs();$('#key').value=S.key;$('#vault').value=S.vault;$('#model').value=S.model;$('#mode').value=S.mode;
+  const d=await idb('get').catch(()=>null);$('#fsinfo').textContent=d?'已連結資料夾：'+d.name:'';$('#m-set').classList.add('on')};
+$('#save-set').onclick=()=>{S.key=$('#key').value.trim();S.vault=$('#vault').value.trim();S.model=$('#model').value.trim()||'auto';S.mode=$('#mode').value;sv();$('#m-set').classList.remove('on')};
+$('#test').onclick=async()=>{const k=$('#key').value.trim();if(!k&&!S.key)return toast('請先填 API Key');if(k)S.key=k;toast('偵測中…');
+  try{const m=await listModels(true);toast(m.length?'可用：'+m.slice(0,3).join('、'):'沒有可用的 Flash 模型')}catch(e){toast('失敗：'+e.message.slice(0,60))}};
+$('#lang').onchange=e=>{S.lang=e.target.value;sv();fillLevels();renderReader();renderShadow()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode==='fs')flushFS()});
+window.addEventListener('error',e=>toast('程式錯誤：'+e.message));
+window.addEventListener('unhandledrejection',e=>toast('錯誤：'+((e.reason&&e.reason.message)||e.reason)));
+
+$('#lang').value=S.lang;fillLevels();renderReader();renderToday();resetChat();setMode('coach');counts();
+if(S.vid&&txLines.length&&S.src!=='sp')mountPlayer(S.vid);
+setTimeout(maybeResume,1500);
+spCallback().then(h=>{if(h&&spOK())goTab('pod');if(spOK())spFetch()});spBarUpdate();
+if(!window.showDirectoryPicker&&S.mode==='fs'){S.mode='uri'}
+</script>
+</body>
+</html>
